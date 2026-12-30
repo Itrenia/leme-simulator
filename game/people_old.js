@@ -273,7 +273,7 @@ function addProps(b, L) { const y = HAND + 0.005, x = -SHX + 0.024; b.box(x, y -
 
 // ---------------------------------------------------------------- a person: skeleton, poses, steps
 /** Another face for the player: skin, hair, glasses, build. {} gives Leme his own back. */
-const LEME0 = { ...ROLE.leme }; export function setFace(o = {}) { for (const k in ROLE.leme) delete ROLE.leme[k]; Object.assign(ROLE.leme, LEME0, o); for (const k of [...CACHE.keys()]) if (/^leme/.test(k)) CACHE.delete(k); }
+const LEME0 = { ...ROLE.leme }; ROLE.friend = LEME0; export function setFace(o = {}) { for (const k in ROLE.leme) delete ROLE.leme[k]; Object.assign(ROLE.leme, LEME0, o); for (const k of [...CACHE.keys()]) if (/^leme/.test(k)) CACHE.delete(k); }
 const CACHE = new Map(), REST = { spine: [null, 0, SP, 0], chest: ['spine', 0, CH, 0], head: ['chest', 0, HY, -0.006], lids: ['head', 0, HY + HC + EY, HZ], mouth: ['head', 0, HY + HC - 0.07, HZ + 0.09], bag: ['chest', 0, 1.3, 0], hold: [null, ...HOLD] };
 for (const j of [0, 1]) { const s = j ? 1 : -1; REST['u' + j] = ['chest', s * SHX, SHY, 0]; REST['e' + j] = ['u' + j, s * SHX, SHY - A1, 0]; REST['h' + j] = ['e' + j, s * SHX, SHY - A1 - A2, 0]; REST['t' + j] = [null, s * 0.086, HIP, 0]; REST['k' + j] = ['t' + j, s * 0.086, HIP - L1, 0]; REST['f' + j] = ['k' + j, s * 0.086, HIP - L1 - L2, 0]; } for (const j of [0, 1]) REST['g' + j] = ['h' + j, (j ? 1 : -1) * SHX, SHY - A1 - A2 - 0.086, 0]; REST.phone = REST.knife = ['h0', -SHX + 0.024, HAND, 0];
 function dressed(style) {
