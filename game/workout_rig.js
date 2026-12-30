@@ -1,7 +1,7 @@
 // Puts a pose of anim_workout.js on a body, after person.step(): new bodies (people_base.js bones, with hips, blades, half-way bones, toes, fingers) and the old ones (without). Own arithmetic, no world matrices.
 import * as T from './three.module.min.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), { min, max, acos, sqrt, abs, sin, cos, hypot } = Math, clamp = (v, a, b) => min(b, max(a, v));
-const e0 = new T.Euler(), m0 = new T.Matrix4(), X = V(), Y = V(), Z = V(), d = V(), pole = V(), a1 = V(), a2 = V(), to = V(), S = V(), E = V(), tmp = V(), qh = Q(), qs = Q(), qc = Q(), qb = Q(), qa = Q(), qf = Q(), q1 = Q(), q2 = Q(), ph = V(), ps = V(), pc = V(), pb = V(), UX = V(1, 0, 0), UY = V(0, 1, 0), known = new WeakMap(), FLAT = [-0.17, -0.16, -0.12]; let twist = null; import('./people_base.js').then((m) => (twist = m.twist)).catch(() => 0);
+const e0 = new T.Euler(), m0 = new T.Matrix4(), X = V(), Y = V(), Z = V(), d = V(), pole = V(), a1 = V(), a2 = V(), to = V(), S = V(), E = V(), tmp = V(), qh = Q(), qs = Q(), qc = Q(), qb = Q(), qa = Q(), qf = Q(), q1 = Q(), q2 = Q(), ph = V(), ps = V(), pc = V(), pb = V(), UX = V(1, 0, 0), UY = V(0, 1, 0), known = new WeakMap(), FLAT = [-0.17, -0.16, -0.12]; let twist = null; if (/[?&]people=new/.test(globalThis.location?.search ?? '')) import('./people_base.js').then((m) => (twist = m.twist)).catch(() => 0);
 const NAMES = /^(hips|spine|chest|neck|head|eye[01]|[cuvewhgtkfo][01]|(ix|mr|pk|th)[AB][01])$/, eul = (q, r) => q.setFromEuler(e0.set(r[0], r[1], r[2])), put = (v, a) => v.set(a[0], a[1], a[2]);
 /** Bones and measures of a person. null while the body is still being made. */
 export function measure(me) {
