@@ -1,14 +1,14 @@
 // Who plays the week. Leme, or one of his friends who borrows his desk: same tasks, own face, own strengths and own trouble. And what each outfit is good for.
-// All names here are invented. To use somebody's real name, change it in WHO, nowhere else.
+// The five friends said yes to their first names and to these habits. First names only, no surnames, no photos, nothing else about them. Everybody else in the game is invented.
 import { show } from './feat_scene.js';
 /** speed, jump (height), drain (mood lost per hour) are factors. trip: chance to trip every 12 m of running. temper: chance to lose it when something goes wrong. dinner: the family expects one at the table. */
 export const WHO = [
   { id: 'leme', name: 'Leme', note: 'The one and only. No strengths, no excuses.', face: {} },
-  { id: 'dash', name: 'Dash', note: 'Runs 10% faster. Late for everything all the same.', speed: 1.1, face: { hair: 'crop', hairC: '#17151a', skin: '#c98f64', tone: 3, glasses: null, w: -0.05 } },
-  { id: 'nade', name: 'Nade', note: 'Plays until four. One run in ten ends on the floor.', trip: 0.1, face: { hair: 'curtain', hairC: '#1d1917', skin: '#efc6a4', tone: 0, glasses: 'square', w: 0.1 } },
-  { id: 'bounce', name: 'Bounce', note: 'Jumps 20% higher. Loses sanity 20% faster.', jump: 1.2, drain: 1.2, face: { hair: 'curly', hairC: '#251c18', skin: '#e0ad84', tone: 2, glasses: null, k: 1.03 } },
-  { id: 'kettle', name: 'Kettle', note: 'One in five bad moments makes him boil over. Strong then. Every time costs hair.', temper: 0.2, face: { hair: 'fringe', hairC: '#17151a', skin: '#e8b993', tone: 1, glasses: null, w: 0.15 } },
-  { id: 'boy', name: 'Ah Boy', note: 'Family dinner every second evening. Good food, hard questions.', dinner: true, face: { hair: 'short', hairC: '#1a1817', skin: '#e3b08a', tone: 1, glasses: 'round', w: 0.3 } }];
+  { id: 'dash', name: 'Winson', note: 'Runs 10% faster. Late for everything all the same.', speed: 1.1, face: { hair: 'crop', hairC: '#17151a', skin: '#c98f64', tone: 3, glasses: null, w: -0.05 } },
+  { id: 'nade', name: 'Yepi', note: 'Plays until four. One run in ten ends on the floor.', trip: 0.1, face: { hair: 'curtain', hairC: '#1d1917', skin: '#efc6a4', tone: 0, glasses: 'square', w: 0.1 } },
+  { id: 'bounce', name: 'Chiap', note: 'Jumps 20% higher. Loses sanity 20% faster.', jump: 1.2, drain: 1.2, face: { hair: 'curly', hairC: '#251c18', skin: '#e0ad84', tone: 2, glasses: null, k: 1.03 } },
+  { id: 'kettle', name: 'Zhang', note: 'One in five bad moments makes him boil over. Strong then. Every time costs hair.', temper: 0.2, face: { hair: 'fringe', hairC: '#17151a', skin: '#e8b993', tone: 1, glasses: null, w: 0.15 } },
+  { id: 'boy', name: 'Minhan', note: 'Family dinner every second evening. Good food, hard questions.', dinner: true, face: { hair: 'short', hairC: '#1a1817', skin: '#e3b08a', tone: 1, glasses: 'round', w: 0.3 } }];
 /** What clothes are good for. fall: metres one can drop unhurt, night: energy used after 8 pm, canteen: price, wage: pay for shifts, liked: extra friendship points, warn: police warnings more. */
 export const PERK = { studio: { t: 'Long nights cost half the energy.', night: 0.5 }, polo: { t: 'People like you faster. The police warn you once more.', liked: 1.5, warn: 1 }, dhs: { t: 'Runs 6% faster, canteen 20% cheaper.', speed: 1.06, canteen: 0.8 }, scout: { t: 'Falls of up to five metres do not hurt.', fall: 5 }, vest: { t: 'Shifts pay 25% more.', wage: 1.25 }, santa: { t: 'Every wave cheers you up.', wave: 2 } };
 export default function (G) {

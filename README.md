@@ -2,7 +2,7 @@
 
 A 3D life sim in the browser. You are Leme, an architecture student at SUTD in Singapore, with five days, one model and one crit. Walk the campus, build, eat, ride bikes, make friends, visit Dunman High School and lead the scouts there. Works on phones and computers.
 
-A student fan project. Not an official project of SUTD, Dunman High School or the Singapore Scout Association. All characters are invented.
+A student fan project. Not an official project of SUTD, Dunman High School or the Singapore Scout Association. Six of the players are based on friends who agreed to it, by first name only. Everybody else is invented.
 
 **Play: https://itrenia.github.io/leme-simulator/**
 
