@@ -1,0 +1,18 @@
+# Third party material
+
+- **three.js** (`game/three.core.min.js`, `game/three.module.min.js`, parts of `game/gfx_sun.js`), MIT licence, text below.
+- **Map data**: outlines of Dunman High School and its surroundings (`game/dhs_plan.js`, `game/dhs_site.js`) are from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database License: https://www.openstreetmap.org/copyright
+- **Body shapes** (`game/people_data1.js`, `game/people_data2.js`): made from the MakeHuman base mesh, CC0.
+- **Archivo** typeface, loaded from Google Fonts, SIL Open Font License.
+
+## three.js
+
+The MIT License
+
+Copyright (c) 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

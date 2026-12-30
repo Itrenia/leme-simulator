@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en-SG"><head><meta charset="utf-8"><title>Leme Simulator</title>
+<meta name="claude:search" content="A 3D life sim about an architecture student in Singapore. You walk around the SUTD campus as Leme and do daily tasks: take kopi orders, survive lectures, laser cut, stack a paper model, print panels, pet cats, then face the Friday crit. Third person, playable on phone and desktop. A walking game with mini-games, like a small open world student simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#00603f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css"></head><body>
+<canvas id="view" aria-label="The campus"></canvas><div id="eyes" class="hud"></div>
+<div class="hud">
+<div id="bubble" hidden></div><div id="way" hidden><i><i data-icon="arrow"></i></i><span><b></b><small></small></span></div>
+<div id="top">
+<section id="card" data-shut><button id="sum" aria-label="Day, energy and tasks"><b id="time">8:00 am</b><span id="mini"><i><u></u></i><i><u></u></i></span><b id="cash">$40</b></button><div id="more"><span id="day">Monday</span><div id="stats"></div></div><button id="fold" aria-label="Show or hide the task list"><span id="next"></span><i data-icon="chevron"></i></button><div id="list" class="u-list"></div></section>
+<div id="toasts" role="status"></div>
+<div id="mapw"><button id="phoneB" class="u-ib" aria-label="Your phone"><i data-icon="phone"></i></button><button id="menuB" class="u-ib" aria-label="Menu"><i data-icon="menu"></i></button><button id="mapB" aria-label="Open the campus map"><canvas id="map" width="224" height="224"></canvas></button></div>
+</div>
+<div id="stick"><i></i></div>
+<div id="thumbs"><div id="side"><button id="pushB" class="u-ib" data-round="1" aria-label="Push" hidden><i data-icon="push"></i></button><button id="punchB" class="u-ib" data-round="1" aria-label="Punch" hidden><i data-icon="punch"></i></button><button id="crouchB" class="u-ib" data-round="1" aria-label="Crouch" aria-pressed="false"><i data-icon="crouch"></i></button><button id="emoteB" class="u-ib" data-round="1" aria-label="Dance"><i data-icon="dance"></i></button><button id="waveB" class="u-ib" data-round="1" aria-label="Wave"><i data-icon="wave"></i></button><button id="jumpB" class="u-ib" data-round="1" aria-label="Jump"><i data-icon="jump"></i></button></div><button id="act" class="u-btn"><span></span></button></div>
+</div>
+<section id="title"><div class="u-board"><div><h1>Leme Simulator</h1><p>Five days. One model. One crit. You are an architecture student, and sleep is optional.</p></div><ol class="u-week" id="week"></ol><div class="go"><button id="start" class="u-btn" data-kind="main">Start Monday</button><button id="wearB" class="u-btn">Choose outfit</button><button id="anew" class="u-btn" hidden>New game</button></div><small>A student fan project, built from published plans of the SUTD campus. Not an official SUTD project.</small></div></section>
+<div id="talk" class="u-layer" hidden></div><div id="mg" class="u-layer" hidden></div><div id="big" class="u-layer" hidden></div><div id="black"></div><div id="flash"></div>
+<div id="load"><b>Leme Simulator</b><i><u></u></i><p>Setting up the drawing board</p></div>
+<script>/* before anything else: say it when the game cannot start */ addEventListener('error', function (e) { var n = document.querySelector('#load p'); if (n && e.message && !/ResizeObserver/.test(e.message)) n.textContent = 'This did not start. Reload the page, or try another browser. (' + e.message.slice(0, 90) + ')'; }); addEventListener('unhandledrejection', function (e) { var n = document.querySelector('#load p'); if (n) n.textContent = 'This did not start. Reload the page, or try another browser. (' + String(e.reason && e.reason.message || e.reason).slice(0, 90) + ')'; });</script>
+<script type="module" src="main.js"></script></body></html>
