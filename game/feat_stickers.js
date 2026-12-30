@@ -16,6 +16,7 @@ export const STICKERS = [
   { id: 'bowl', name: 'Human bowling', how: 'Run into ten people', test: ({ n }) => n('bump') >= 10 },
   { id: 'pigeon', name: 'Pigeon friend', how: 'Spend a few hours in a cell', test: ({ n }) => n('cell') > 0 },
   { id: 'gone', name: 'Which way did he go', how: 'Get away from the police', test: ({ n }) => n('escaped') > 0 },
+  { id: 'cake', name: 'Round cake', how: 'Bring Stef a cake that is still round', test: ({ n }) => n('cake') > 0 },
   { id: 'gold', name: 'Lane two', how: 'Beat everybody over 100 metres', test: ({ n }) => n('racewin') > 0 },
   { id: 'coach', name: 'Coach', how: 'Help Nade win a match', test: ({ n }) => n('ladder') > 0 },
   { id: 'simei', name: 'He went to Simei', how: 'Take the train to Simei', test: ({ n }) => n('simei') > 0 },
