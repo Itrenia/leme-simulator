@@ -1,10 +1,12 @@
 # Contributing
 
 ## Ideas and bugs
-Open an issue. For a bug, say what you did, what happened, and which phone or computer and browser you use. A screenshot helps.
+Anyone can open an issue. For a bug, say what you did, what happened, and which phone or computer and browser you use. A screenshot helps.
 
 ## Code
-1. Fork the repo and make a branch.
+Only people who were given access to this repo can open pull requests. Want to help? Open an issue and ask.
+
+1. Make a branch.
 2. Change something in `game/` and try it (see the README).
 3. Open a pull request: what changed, and how you tested it.
 
