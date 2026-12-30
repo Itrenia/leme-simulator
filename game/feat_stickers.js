@@ -14,6 +14,7 @@ export const STICKERS = [
   { id: 'singing', name: 'Singing in it', how: 'Dance in the rain', test: ({ n }) => n('dancerain') > 0 },
   { id: 'shh', name: 'Shh', how: 'Dance in the library', test: ({ n }) => n('dancebook') > 0 },
   { id: 'bowl', name: 'Human bowling', how: 'Run into ten people', test: ({ n }) => n('bump') >= 10 },
+  { id: 'swan', name: 'Swan lake', how: 'Fall into the pond', test: ({ n }) => n('pond') > 0 },
   { id: 'gravity', name: 'Gravity: 5, you: 0', how: 'Five bad falls', test: ({ S }) => (S.falls ?? 0) >= 5 },
   { id: 'dive', name: 'No stairs needed', how: 'Fall two storeys', test: ({ n }) => n('dive') > 0 },
   { id: 'thumb', name: 'Numb thumb', how: '40 reels in one day', test: ({ f }) => (f.reelsToday ?? 0) >= 40 },

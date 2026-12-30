@@ -77,6 +77,6 @@ export async function attach(env) {
   function stickers() { const f = F(), S = env.S; for (const k of STICKERS) if (!f.st[k.id] && k.test({ f, n: (q) => f.n[q] ?? 0, S, P, h: hour(), near: PLACE, B: B(), dances: G.dances ?? 8 })) { f.st[k.id] = stamp(); G.tell(`New sticker: ${k.name}`, { s: 4.5, icon: 'star', sound: 'perfect' }); G.phone?.badge(); env.save(); break; } }
   G.stickers = STICKERS;
 
-  for (const m of ['weather', 'friends', 'jobs', 'photo', 'phone', 'ending']) { try { const p = await (await import(`./feat_${m}.js`)).default(G); if (p) parts.push(p); } catch (e) { console.error(`feat_${m}:`, e.stack ?? e); } }
+  for (const m of ['weather', 'friends', 'jobs', 'photo', 'phone', 'ending', 'pond']) { try { const p = await (await import(`./feat_${m}.js`)).default(G); if (p) parts.push(p); } catch (e) { console.error(`feat_${m}:`, e.stack ?? e); } }
   TASK.lecture.h = [8, 12]; TASK.lecture.shut = 'The doors are closed. Lecture was from 8 to 12.'; WEEK[0][1] = 'The brief is out'; return hooks;
 }

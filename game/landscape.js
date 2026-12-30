@@ -124,6 +124,7 @@ vec3 deep=mix(vec3(.006,.012,.012),vec3(.055,.085,.05)+.035*n(p.xz*.35),uDay);ve
   for (const [x, y, z, r] of L.tubes ?? []) glow.box('#fff1d8', x, y - 0.03, z, 1.2, 0.03, 0.09, r);
   const gm = new T.MeshBasicMaterial({ vertexColors: true }); const gw = new T.Mesh(glow.geo(), gm); ctx.scene.add(gw); (ctx.onNight ??= []).push((n) => { gm.color.setScalar(0.45 + n * 1.5); });
 
+  Object.assign(L, { wet, water: wm, WATER });
   const A = { T, PLAN, W: WATER, veg, loc, rect, HS, h0, h1, h3, pav, D0, D1, BENCH, BINS, RACK, POSTS, PLQ, FEED, wet, free, water: wm, w, segD, POND, dry, ringD, TREES: trees }; peopleAndSpots(ctx, A);
   const fg = new Map(), pave = L.ROADS.filter((r) => r.w > 12).map((r) => [r.p, r.w > 20 ? 20.6 : 12.4]), grassAt = (x, z) => !hard(x, z, 1.15) && !pave.some(([p, d]) => segD(p, x, z) < d) && !kept(x, z, 1) && !(inside(POND, x, z) || ringD(POND, x, z) < 1.3) && trackD(x, z) > TR.r1 + 4 && !inside(inset(PLAN.POOL, -5), x, z) && !HS.some((h, i) => i > 1 && inside(rect(h, h.s[0] + 2.6, h.s[1] + 2.6), x, z)) && !L.mounds.some((m) => inside(m.poly, x, z) || ringD(m.poly, x, z) < 1);
   ctx.update((dt, t, P) => { if (P.x < 900) veg.step(P.x, P.y, P.z, grassAt); }); veg.step(0, 0, 0, grassAt);

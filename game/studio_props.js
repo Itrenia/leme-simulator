@@ -3,7 +3,7 @@ import * as T from './three.module.min.js';
 import { Build, LOW } from './kit.js';
 const PI = Math.PI, memo = new Map(), sm = (t) => t * t * (3 - 2 * t);
 /** P.mug('#c00') builds it once and keeps it. */
-const kept = (name, f) => (...a) => { const k = name + a.join(); let v = memo.get(k); if (!v) memo.set(k, (v = f(new Build(), ...a) ?? null)); return v; };
+const kept = (name, f) => (...a) => { const k = name + a.join(); let v = memo.get(k); if (!v) { memo.set(k, (v = f(new Build(), ...a) ?? null)); if (v instanceof Build) v.lent = true; /* used again by other rooms, minutes later on a slow phone */ } return v; };
 const keys = (b, x, y, z, w, d, nx, nz, c = '#1b1d20', h = 0.003) => { if (LOW) return b.box(c, x, y, z, w, h, d); const a = w / nx, e = d / nz; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (j === nz - 1 && i > 2 && i < nx - 3) { if (i === 3) b.box(c, x, y, z + (j - (nz - 1) / 2) * e, a * (nx - 6) - 0.002, h, e - 0.002, 0, 0, 0, 0); continue; } b.box(c, x + (i - (nx - 1) / 2) * a, y, z + (j - (nz - 1) / 2) * e, a - 0.002, h, e - 0.002, 0, 0, 0, 0); } return b; };
 export const P = {
   can: kept('can', (b, c = '#3c79b5') => b.surface('metal').lathe(c, [[0, 0], [0.03, 0], [0.0325, 0.003], [0.033, 0.006], [0.033, 0.146], [0.0315, 0.15], [0.027, 0.163], [0.021, 0.169], [0.0205, 0.173], [0, 0.173]], 0, 0, 0).surface('paper').lathe('#f1efe8', [[0.0332, 0.04], [0.0334, 0.041], [0.0334, 0.085], [0.0332, 0.086]], 0, 0, 0).surface('plastic').lathe('#e9e9e6', [[0.02, 0.172], [0.0225, 0.173], [0.0225, 0.2], [0.021, 0.203], [0, 0.203]], 0, 0, 0)),
