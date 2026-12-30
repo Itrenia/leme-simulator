@@ -4,6 +4,18 @@ What is new in Leme Simulator, newest first. Play: https://itrenia.github.io/lem
 
 Every change to the game adds a line under its date, in the same commit.
 
+## 31 Dec 2026
+
+### The campus comes alive
+- Crowds: about 300 people walk the campus on a computer, 80 on a phone. Alone, in pairs and in groups, chatting, on phones, sitting on benches and grass.
+- Busy before 9 and at lunch, quiet late at night. Umbrellas in the rain.
+- Walk up to anybody in the crowd: talk, wave or push.
+- Club fair on the main walkway: seven stalls, a banner, bunting and a tube man.
+- Coffee cart (buy kopi), a busker to tip, a dance crew, a model show, a delivery bot.
+- On the lawns: a games field, a picnic, kites, and an open air film after 7.30 pm.
+- New things to do: knock ten tins, hopscotch, hang from a bar, kick a takraw ball, push a hand truck, 16 new seats.
+- Phones get a lighter version: fewer people, no steam, bubbles or delivery bot.
+
 ## 30 Dec 2026
 
 ### Friends, train and police
