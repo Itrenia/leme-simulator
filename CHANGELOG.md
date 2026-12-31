@@ -6,6 +6,14 @@ Every change to the game adds a line under its date, in the same commit.
 
 ## 31 Dec 2026
 
+### Fixes for the train, police, drive and save codes
+- The officer finds a way to you instead of getting stuck behind furniture.
+- In the pond the camera looks down at you, so you see yourself swim.
+- Dad's car waits at the kerb of the drop-off, not on the zebra crossing.
+- Dinner, church, Simei, home and Stef's place have proper walls and floors, and fit phones held either way.
+- On a phone held sideways the drive and all scenes show a bigger picture.
+- Save codes: the button says "Copied", and a damaged code can no longer stop the game from starting.
+
 ### The campus comes alive
 - Crowds: about 300 people walk the campus on a computer, 80 on a phone. Alone, in pairs and in groups, chatting, on phones, sitting on benches and grass.
 - Busy before 9 and at lunch, quiet late at night. Umbrellas in the rain.
