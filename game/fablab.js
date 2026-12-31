@@ -53,7 +53,7 @@ export default async function (ctx, { T, PLAN }) {
   for (const x of [21, 28.5, 36, 43.5, 51]) for (const z of [-3.6, -7.8]) bay(G, x, z); for (const [x, z] of [[4, -4], [8.6, -3], [3, -9], [9, -13], [60, -4], [60, -10], [15, -4]]) bay(G, x, z); for (const t of [5, 11, 17, 23, 29]) { const [x, z] = west(t, 2.2); bay(G, x, z, 1.8); }
   for (const [z, r] of [[-1.6, 0.16], [-11, 0.3], [-6.2, 0.22]]) { G.B.add(new T.CylinderGeometry(r, r, 38, 10), '#34383a', 38, 3.85, z, 0, 0, PI / 2); } for (let x = 20; x < 60; x += 5) G.B.box('#2a2d2f', x, 3.95, -6, 0.14, 0.2, 11);
   // outer walls
-  G.glazing(F, E1, [[7.2, 10.2], [21.6, 24.4]], { h: H1 }); G.glazing(A, F, [], { h: H1 });
+  G.glazing(F, E1, [[7.05, 10.75], [19.95, 24.65]], { h: H1 }); G.glazing(A, F, [], { h: H1 });
   const DE = dist(D, E1), CD = dist(C, D), BC = dist(B, C), north = [['shut', CD * 0.62, CD * 0.62 + 1.8], ['win', 6, 9], ['win', 12, 15], ['win', 18, 21]];
   G.wall(D, E1, [['shut', DE / 2 - 0.9, DE / 2 + 0.9]], { h: H1 }); G.wall(C, D, north, { h: H1 }); G.wall(B, C, [['shut', BC / 2 - 0.9, BC / 2 + 0.9]], { h: H1 }); G.wall(A, B, [['win', 2, 5], ['win', 8.6, 11.2], ['door', 13.4, 16.4], ['win', 19.4, 22], ['win', 29, 32]], { h: H1 });
   // inner walls: wood workshop and CNC room between the hall and the corridor

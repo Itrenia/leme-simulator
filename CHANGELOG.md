@@ -6,6 +6,14 @@ Every change to the game adds a line under its date, in the same commit.
 
 ## 31 Dec 2026
 
+### Invisible glass and the camera
+- Fixed: ground floor glass of the academic buildings was invisible from inside, so you walked into nothing. It looks like glass now, with frames and a dotted strip.
+- The Fab Lab doors are as wide as they look.
+- The camera stays out of walls and columns.
+- No more getting wedged behind pin-up boards in the studio.
+- Everybody you face can be talked to.
+- The bicycle rack is off the road, and the Campus Centre is calmer at night.
+
 ### Fixes for the train, police, drive and save codes
 - The officer finds a way to you instead of getting stuck behind furniture.
 - In the pond the camera looks down at you, so you see yourself swim.
