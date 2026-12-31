@@ -1,6 +1,6 @@
 // The small things that make the campus look lived in. Each part is one file, dress_<name>.js, built after the buildings and before the people who walk.
 import { Build, painted, LOW } from './kit.js';
-export const PARTS = ['plaza', 'crowd'];
+export const PARTS = ['west', 'north', 'plaza', 'south', 'hostel', 'sports', 'pond', 'inside', 'street', 'crowd'];
 const line = (p, x, z) => { let best = 1e9; for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], l = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); best = Math.min(best, Math.hypot(x - a - t * (c - a), z - b - t * (d - b))); } return best; };
 export default async function (ctx, { T, PLAN }) {
   const mat = painted({}, 1), shells = [PLAN.B1, PLAN.B2, PLAN.B3, PLAN.B5, PLAN.SRC, PLAN.CC, ...Object.values(PLAN.HOSTEL)].map((q) => q.outer).filter(Boolean), DO = PLAN.DROPOFF;
@@ -21,5 +21,5 @@ export default async function (ctx, { T, PLAN }) {
       alive(x, z, r, f, { y = 0, dy = 12 } = {}) { near.push({ x, z, r, y, dy, f }); }, breath: ctx.breath };
     try { const m = await import(`./dress_${name}.js`); await m.default(D); if (b.vn) { const g = b.mesh(mat); g.name = `dress ${name}`; ctx.scene.add(g); } D.done?.(); } catch (e) { console.error(`dress_${name}:`, e.stack ?? e); }
     if (near.length) ctx.update((dt, t, P) => { for (const q of near) { const d = Math.hypot(P.x - q.x, P.z - q.z); if (d < q.r && Math.abs(P.y - q.y) < q.dy) q.f(dt, d, t, P); } });
-    (ctx.dress ??= {})[name] = { tri: Math.round(b.in / 3), solids: ctx.solids.length - s0, ms: Math.round(performance.now() - t0) }; await ctx.breath?.(); }
+    for (let i = s0; i < ctx.solids.length; i++) ctx.solids[i].by = name; (ctx.dress ??= {})[name] = { tri: Math.round(b.in / 3), solids: ctx.solids.length - s0, ms: Math.round(performance.now() - t0) }; await ctx.breath?.(); }
 }
