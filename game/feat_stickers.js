@@ -21,6 +21,7 @@ export const STICKERS = [
   { id: 'gold', name: 'Lane two', how: 'Beat everybody over 100 metres', test: ({ n }) => n('racewin') > 0 },
   { id: 'coach', name: 'Coach', how: 'Help Yepi win a match', test: ({ n }) => n('ladder') > 0 },
   { id: 'simei', name: 'He went to Simei', how: 'Take the train to Simei', test: ({ n }) => n('simei') > 0 },
+  { id: 'licence', name: 'P plate', how: 'Pass the practical test at the Ubi Driving Centre', test: ({ n }) => n('licence') > 0 },
   { id: 'swan', name: 'Swan lake', how: 'Fall into the pond', test: ({ n }) => n('pond') > 0 },
   { id: 'gravity', name: 'Gravity: 5, you: 0', how: 'Five bad falls', test: ({ S }) => (S.falls ?? 0) >= 5 },
   { id: 'dive', name: 'No stairs needed', how: 'Fall two storeys', test: ({ n }) => n('dive') > 0 },

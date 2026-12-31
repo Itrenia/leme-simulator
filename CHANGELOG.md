@@ -6,6 +6,17 @@ Every change to the game adds a line under its date, in the same commit.
 
 ## 31 Dec 2026
 
+### Ubi Driving Centre: get your licence
+- New train stop from Upper Changi: the Ubi Driving Centre, open 8 am to 9 pm.
+- The circuit is the real one: its roads, bends, crossroads with lights, zebra crossings and buildings are from the public map (OpenStreetMap). Where the slope and the parking lots sit is a guess, and the S and crank lanes are a little wider than real.
+- A real little car to drive: gas, brake, steering, reverse gear, signals. Keys on a computer, a thumb and pedals on a phone. From above when you reverse.
+- Nine things to do on the test route: directional change, vertical parking, S course, slope, parallel parking, a zebra crossing, emergency brake, crank course, and back to the building.
+- Scored like the real test: 20 demerit points or one immediate failure ends it. The kerb costs 10. The examiner has his own brake.
+- At the counter: the basic theory test (8 questions, 7 to pass), lessons where nothing can fail, watching the instructor drive the whole route, the practical test, free practice after the licence.
+- Pass, and you get a photo licence in a new phone app, and a sticker.
+- Other learners drive round the circuit, wait at the lights and stall now and then.
+- Around it: striped kerbs, arrows and STOP on the road, parked training cars, a canteen, a bus stop outside, lit windows and street lamps at night.
+
 ### Invisible glass and the camera
 - Fixed: ground floor glass of the academic buildings was invisible from inside, so you walked into nothing. It looks like glass now, with frames and a dotted strip.
 - The Fab Lab doors are as wide as they look.

@@ -1,7 +1,7 @@
 # Third party material
 
 - **three.js** (`game/three.core.min.js`, `game/three.module.min.js`, parts of `game/gfx_sun.js`), MIT licence, text below.
-- **Map data**: outlines of Dunman High School and its surroundings (`game/dhs_plan.js`, `game/dhs_site.js`) are from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database License: https://www.openstreetmap.org/copyright
+- **Map data**: outlines of Dunman High School and its surroundings (`game/dhs_plan.js`, `game/dhs_site.js`), and the roads and buildings of the driving centre at Ubi (`game/feat_ubi_map.js`), are from OpenStreetMap, (c) OpenStreetMap contributors, available under the Open Database License: https://www.openstreetmap.org/copyright
 - **Body shapes** (`game/people_data1.js`, `game/people_data2.js`): made from the MakeHuman base mesh, CC0.
 - **Archivo** typeface, loaded from Google Fonts, SIL Open Font License.
 
