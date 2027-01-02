@@ -1,1 +1,10 @@
-{ "name": "Leme Simulator", "short_name": "Leme", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#00603f", "theme_color": "#00603f", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }
+{
+  "name": "Leme Simulator",
+  "short_name": "Leme",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#00603f",
+  "theme_color": "#00603f",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "leme-tools",
+  "private": true,
+  "type": "module",
+  "description": "Development tools only. Nothing here is part of the game.",
+  "dependencies": {
+    "eslint": "^9.0.0",
+    "espree": "^10.4.0",
+    "globals": "^15.15.0",
+    "happy-dom": "^21.0.4",
+    "playwright-core": "^1.50.0",
+    "prettier": "^3.0.0"
+  },
+  "scripts": {
+    "check": "node check.mjs",
+    "format": "cd .. && tools/node_modules/.bin/prettier --write --log-level warn game tools '!tools/node_modules'",
+    "index": "node index.mjs"
+  }
+}

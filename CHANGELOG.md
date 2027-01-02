@@ -6,6 +6,15 @@ Every change to the game adds a line under its date, in the same commit.
 
 ## 2 Jan 2027
 
+### For whoever builds it
+- The code is readable now: one formatting, folders, and the 4,000 lines of `main.js` are 23 files with one job each. New places, features and stickers are one file that adds itself to the list.
+- New tools: a change can be checked in seconds without a browser, and a clean-up can be proven to change nothing. Start with [AGENTS.md](AGENTS.md).
+- A second body system that was never switched on is gone (1.8 MB less).
+
+### Fixed
+- Shorter freezes while the other rooms are still being built: the longest is about a third shorter. People appear one by one instead of all in the same moment.
+- Some things lost the wear of their surface when picked up. The $2 note in the studio could be found twice. The laundry pole stayed quiet on the same day a week later. Keys no longer stick in the cars and in badminton after switching windows.
+
 ### Faster
 - Much smoother on laptops and computers without a strong graphics card: about twice the frame rate in the studio, canteen and library, and clearly more on the plaza. The picture is exactly the same.
 - How: walls and floors are laid down first, so nothing hidden behind them is lit and shaded any more, and a lamp only costs the pixels it really reaches.

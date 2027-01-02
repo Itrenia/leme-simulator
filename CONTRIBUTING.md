@@ -7,7 +7,7 @@ Anyone can open an issue. For a bug, say what you did, what happened, and which 
 Only people who were given access to this repo can open pull requests. Want to help? Open an issue and ask.
 
 1. Make a branch.
-2. Change something in `game/` and try it (see the README).
+2. Change something in `game/`, run `node tools/check.mjs`, and try it (see the README).
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) under today's date.
 4. Open a pull request: what changed, and how you tested it.
 
@@ -24,12 +24,6 @@ Keep each pull request to one thing. Once it is merged into `main`, the website 
 - Game text: short and simple, no em dashes.
 
 ## Where things are
-- `main.js`: the player, the week, the menu, the main loop
-- `core.js`, `kit.js`, `plan.js`: walking and walls, building shapes, the campus plan
-- `gfx*.js`: picture quality and speed
-- `ui.js`, `ui.css`: buttons, sheets and settings
-- `feat*.js`: weather, phone, jobs, friends, photo mode
-- `dhs*.js`: Dunman High School and the scouts
-- `studio*`, `fablab*`, `canteen*`, `library*`, `centre*`, `hostel*`, `sports*`, `city*`: places
+See [AGENTS.md](AGENTS.md): the folders, how to add a place or feature, and the tools that check a change in seconds.
 
-Handy in the address bar: `?tier=low` (phone graphics), `?tier=high`. Handy in the browser console: `__leme.go(x, y, z, heading)`, `__leme.hour = 21`.
+Handy in the address bar: `?tier=low` (phone graphics), `?tier=high`, `?only=studio` (just one place). Handy in the browser console: `__leme.go(x, y, z, heading)`, `__leme.hour = 21`.

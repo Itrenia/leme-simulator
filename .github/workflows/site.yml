@@ -14,11 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Every script can be read
-        run: |
-          bad=0
-          for f in game/*.js; do node --check --input-type=module < "$f" || { echo "Problem in $f"; bad=1; }; done
-          exit $bad
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --prefix tools
+      - name: The game starts and can be played
+        run: node tools/check.mjs --all
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
