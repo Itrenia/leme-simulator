@@ -7,6 +7,8 @@ Every change to the game adds a line under its date, in the same commit.
 ## 2 Jan 2027
 
 ### New
+- Play together: up to 12 friends with the same code on one campus. "Play together" in the menu makes a code and a link. You see each other's Leme, say ready phrases (T), go to each other and visit each other's room. Everybody keeps their own week.
+- A boxing ring on the lawn. Step up, the pairs are drawn, two fight and the others watch: punch, heavy punch, guard, dodge, three rounds. The champion wears the belt until somebody takes it, and every win puts a cup in the room.
 - Make Leme your own: hair, hair colour, skin, glasses and build, and a seventh outfit that you put together yourself. In the wardrobe, or "Change your Leme" in the menu. What you pick shows at once, and "Surprise me" picks for you.
 - Make the room your own: walls, bed cover, curtains, rug, picture, plants, ceiling light and string lights. Half of the room is free now: a sofa, a model table, games, a gym, a guest bed, or nothing. In the room, or "Change your room" in the menu.
 - Run as long as you like: no more running out of breath, and being tired no longer slows you down. Tap Shift three times for ultra speed. On a phone: push the stick all the way out, and out again.

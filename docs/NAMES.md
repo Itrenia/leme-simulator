@@ -2,13 +2,13 @@
 Written by `node tools/names.mjs`. Where each name is made, and how many files use it.
 
 ## ctx
-- `U`: engine/core.js:46, play/stage.js:34, used in 5
+- `U`: engine/core.js:46, play/stage.js:35, used in 5
 - `academicDoors`: places/campus/academic.js:2237
 - `away`: far/dhs/dhs.js:206, used in 1
 - `bikes`: places/bikes/bikes.js:1643, used in 3
 - `bikesWiped`: places/bikes/bikes.js:187
 - `blocked`: engine/core.js:251, used in 5
-- `box`: engine/core.js:91, used in 6
+- `box`: engine/core.js:91, used in 7
 - `breath`: play/loading.js:49, used in 13
 - `button`: engine/hands.js:2121, used in 19
 - `cats`: places/landscape/landscape_life.js:949, used in 1
@@ -17,6 +17,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `crouch`: body/next_move.js:12, used in 2
 - `crowd`: places/dress/dress_crowd.js:102
 - `cull`: engine/core.js:287, used in 1
+- `cups`: play/stage.js:34, used in 2
 - `dens`: places/hostelroom/hostelroom.js:326, used in 2
 - `disc`: engine/core.js:99, used in 24
 - `does`: places/canteen/canteen_play.js:433, places/centre/centre_tea.js:1057, places/library/library_hands.js:1984, used in 4
@@ -24,7 +25,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `edge`: places/city/city.js:1395, used in 2
 - `env`: play/start.js:64, used in 6
 - `exitCanteen`: places/canteen/canteen.js:1529
-- `eye`: play/nearby.js:20, used in 3
+- `eye`: play/nearby.js:20, used in 4
 - `fab`: places/fablab/fablab.js:1812, used in 1
 - `farAbove`: far/dhs/dhs.js:443, used in 1
 - `farMap`: far/dhs/dhs.js:438, used in 1
@@ -34,12 +35,13 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `figs2`: places/sports/sports_kit.js:459, used in 1
 - `figure`: places/sports/sports_kit.js:460, used in 1
 - `finish`: play/find.js:175, used in 1
-- `floor`: engine/core.js:123, used in 19
+- `floor`: engine/core.js:123, used in 20
 - `floors`: engine/core.js:54, used in 4
-- `game`: far/dhs/dhs.js:154, far/dhs/dhs_pioneer.js:747, far/dhs/dhs_play.js:46, used in 21
+- `game`: far/dhs/dhs.js:154, far/dhs/dhs_pioneer.js:747, far/dhs/dhs_play.js:46, used in 23
+- `guest`: features/feat_together.js:331, used in 2
 - `guide`: far/dhs/dhs.js:256, used in 1
 - `hands`: engine/hands.js:4568, used in 48
-- `heightAt`: engine/core.js:192, used in 20
+- `heightAt`: engine/core.js:192, used in 21
 - `hinge`: engine/hands.js:1822, used in 12
 - `horn`: places/city/city_street.js:45, used in 1
 - `hostel`: places/hostel/hostel.js:1011
@@ -52,6 +54,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `lamps`: engine/core.js:52, used in 10
 - `land`: places/campus/ground.js:144, used in 9
 - `late`: play/start.js:249, used in 1
+- `leaveGuest`: features/feat_together.js:335, used in 1
 - `lifeCount`: places/campus/life.js:1045
 - `lift`: engine/core.js:131, used in 5
 - `lifts`: engine/core.js:50, used in 4
@@ -61,20 +64,20 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `makeCat`: places/landscape/landscape_pets.js:349, used in 1
 - `meals`: places/canteen/canteen_hand.js:24, used in 3
 - `moveSolid`: engine/core.js:59, used in 8
-- `myRoom`: places/hostelroom/hostelroom_mine.js:324, used in 1
+- `myRoom`: places/hostelroom/hostelroom_mine.js:349, used in 3
 - `nav`: engine/core.js:57
 - `night`: play/light.js:61, play/stage.js:32, used in 7
 - `onNight`: far/dhs/dhs_blocks.js:819, far/dhs/dhs_court.js:479, far/dhs/dhs_scoutroom.js:1088, used in 19
 - `outfit`: features/feat_who.js:58, used in 8
-- `people`: engine/core.js:49, used in 27
-- `person`: engine/core.js:150, used in 21
+- `people`: engine/core.js:49, used in 28
+- `person`: engine/core.js:150, used in 22
 - `petCat`: places/landscape/landscape_pets.js:418, used in 1
 - `pioneer`: far/dhs/dhs_pioneer.js:2967
-- `place`: engine/core.js:154, used in 15
+- `place`: engine/core.js:154, used in 16
 - `placeName`: play/hud.js:64, used in 6
-- `places`: engine/core.js:47, used in 9
+- `places`: engine/core.js:47, used in 11
 - `pour`: engine/hands.js:3003, used in 7
-- `pushOut`: engine/core.js:208, used in 21
+- `pushOut`: engine/core.js:208, used in 22
 - `pushable`: engine/hands.js:2438, used in 8
 - `racing`: far/dhs/dhs_play.js:547
 - `rainFar`: features/feat_weather.js:896, used in 1
@@ -93,7 +96,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `solids`: engine/core.js:53, used in 4
 - `solidsAt`: engine/core.js:88, used in 3
 - `sports`: places/sports/sports.js:999
-- `spot`: engine/core.js:145, used in 18
+- `spot`: engine/core.js:145, used in 19
 - `spots`: engine/core.js:48, used in 18
 - `squad`: far/dhs/dhs_scouts.js:1250
 - `startAt`: play/loading.js:16, used in 1
@@ -111,11 +114,11 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `updates`: engine/core.js:56, used in 7
 - `visit`: far/dhs/dhs.js:205, used in 2
 - `wall`: engine/core.js:106, used in 16
-- `warp`: play/nearby.js:35, used in 8
+- `warp`: play/nearby.js:35, used in 10
 
 ## api
 - `P`: play/talk.js:153, used in 6
-- `S`: play/menu.js:48, play/start.js:70, play/talk.js:152, used in 28
+- `S`: play/menu.js:49, play/start.js:70, play/talk.js:152, used in 28
 - `ask`: play/talk.js:156, used in 29
 - `ctx`: play/talk.js:154
 - `fade`: play/talk.js:162, used in 14
@@ -137,30 +140,31 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `weather`: see the home file
 
 ## G
-- `F`: features/feat.js:49, used in 13
+- `F`: features/feat.js:49, used in 15
 - `L`: features/feat.js:49, used in 1
 - `R`: features/feat.js:49, used in 10
 - `album`: features/feat_photo.js:60
 - `apps`: far/ubi/feat_ubi.js:1119, features/feat_train.js:973, used in 3
 - `arm`: features/feat_weather.js:430
 - `bless`: features/feat_train.js:25, used in 2
-- `count`: features/feat.js:64, used in 11
+- `boxing`: features/feat_boxing.js:435, used in 1
+- `count`: features/feat.js:64, used in 12
 - `crew`: features/feat_crew.js:495, used in 1
 - `dances`: features/feat_photo.js:35, used in 1
 - `drive`: features/feat_drive.js:641, used in 1
 - `endings`: features/feat_ending.js:50, used in 1
-- `env`: features/feat.js:49, used in 14
+- `env`: features/feat.js:49, used in 16
 - `friends`: features/feat_friends.js:37, used in 7
 - `friendsNPC`: features/feat_who.js:135, used in 1
-- `hooks`: features/feat.js:358, used in 3
+- `hooks`: features/feat.js:361, used in 3
 - `hour`: features/feat.js:49, used in 10
 - `inbox`: features/feat_phone.js:55, used in 6
 - `jobs`: features/feat_jobs.js:327, used in 1
 - `k`: body/workout_rig.js:57
-- `later`: features/feat.js:58, used in 5
+- `later`: features/feat.js:58, used in 6
 - `law`: features/feat_police.js:350
 - `nade`: features/feat_crew.js:249
-- `near`: features/feat.js:357, used in 2
+- `near`: features/feat.js:360, used in 2
 - `note`: features/feat.js:113, used in 4
 - `on`: features/feat.js:49
 - `owed`: features/feat.js:142, used in 2
@@ -171,10 +175,11 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `say`: features/feat.js:86, used in 11
 - `stamp`: features/feat.js:49, used in 9
 - `status`: features/feat_jobs.js:311, used in 1
-- `stickers`: features/feat.js:681, used in 1
+- `stickers`: features/feat.js:684, used in 1
 - `tags`: features/feat.js:49
 - `tell`: features/feat.js:91, used in 5
 - `toQuest`: features/feat_friends.js:331
+- `together`: features/feat_together.js:556, used in 2
 - `town`: features/feat_train.js:969
 - `ubi`: far/ubi/feat_ubi.js:1096, far/ubi/feat_ubi_drive.js:51, used in 3
 - `weather`: features/feat_weather.js:789, used in 4
@@ -187,12 +192,12 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `K`: places/studio/studio.js:1334
 - `LOW`: places/studio/studio.js:1334
 - `M`: places/classrooms/classrooms.js:341
-- `P`: see the home file, used in 11
+- `P`: see the home file, used in 13
 - `PI`: places/classrooms/classrooms.js:341
 - `PLAN`: places/classrooms/classrooms.js:341, used in 1
-- `S`: features/feat.js:570, used in 14
+- `S`: features/feat.js:573, used in 16
 - `SEAT`: places/studio/studio.js:1334
-- `T`: places/classrooms/classrooms.js:341, places/studio/studio.js:1334, used in 4
+- `T`: places/classrooms/classrooms.js:341, places/studio/studio.js:1334, used in 6
 - `TASK`: see the home file, used in 1
 - `WEEK`: see the home file, used in 4
 - `Y`: places/studio/studio.js:1334
@@ -202,24 +207,24 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `bT`: places/studio/studio.js:1334
 - `bars`: see the home file, used in 1
 - `bigMap`: see the home file, used in 1
-- `board`: see the home file, used in 3
+- `board`: see the home file, used in 5
 - `boards`: places/studio/studio.js:1334
-- `busy`: see the home file, used in 3
+- `busy`: see the home file, used in 5
 - `cT`: places/studio/studio.js:1334
-- `camera`: see the home file, used in 1
+- `camera`: see the home file, used in 2
 - `canvas`: see the home file, used in 1
 - `chairG`: places/classrooms/classrooms.js:341
 - `clock`: see the home file, used in 7
-- `ctx`: places/classrooms/classrooms.js:341, places/studio/studio.js:1334, used in 14
-- `emote`: see the home file
-- `fade`: see the home file, used in 9
+- `ctx`: places/classrooms/classrooms.js:341, places/studio/studio.js:1334, used in 16
+- `emote`: see the home file, used in 1
+- `fade`: see the home file, used in 11
 - `five`: see the home file, used in 1
 - `flop`: see the home file, used in 1
 - `folk`: see the home file, used in 6
 - `fr`: places/studio/studio.js:1334
 - `fresh`: see the home file, used in 1
-- `fx`: see the home file, used in 5
-- `gather`: see the home file, used in 3
+- `fx`: see the home file, used in 6
+- `gather`: see the home file, used in 4
 - `grp`: places/studio/studio.js:1334
 - `hemi`: see the home file, used in 1
 - `home`: see the home file, used in 1
@@ -227,7 +232,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `inFree`: places/classrooms/classrooms.js:341
 - `isDone`: see the home file, used in 1
 - `leafs`: places/studio/studio.js:1334
-- `leme`: see the home file, used in 4
+- `leme`: see the home file, used in 6
 - `letGo`: see the home file, used in 1
 - `list`: see the home file, used in 1
 - `lit`: places/studio/studio.js:1334
@@ -236,7 +241,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `marks`: see the home file, used in 1
 - `mat`: places/studio/studio.js:1334
 - `mg`: places/studio/studio.js:1334
-- `mode`: features/feat_photo.js:78, used in 5
+- `mode`: features/feat_photo.js:78, used in 7
 - `money`: see the home file, used in 4
 - `move`: places/classrooms/classrooms.js:341
 - `nextTask`: see the home file, used in 1
@@ -249,27 +254,27 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `person`: see the home file, used in 8
 - `phone`: see the home file, used in 1
 - `photo`: features/feat_photo.js:77, used in 1
-- `pic`: see the home file, used in 1
+- `pic`: see the home file, used in 2
 - `pickOne`: see the home file, used in 4
 - `react`: see the home file, used in 6
 - `relight`: see the home file, used in 1
 - `renderer`: see the home file, used in 1
 - `rest`: see the home file, used in 3
-- `save`: see the home file, used in 13
-- `scene`: see the home file, used in 2
+- `save`: see the home file, used in 15
+- `scene`: see the home file, used in 4
 - `sceneFog`: features/feat_weather.js:941, used in 1
 - `setPin`: see the home file, used in 4
-- `sfx`: see the home file, used in 13
+- `sfx`: see the home file, used in 15
 - `showModel`: see the home file, used in 2
 - `sky`: see the home file, used in 1
 - `sound`: see the home file, used in 2
 - `sun`: see the home file, used in 1
 - `titleOn`: see the home file, used in 3
-- `toast`: see the home file
+- `toast`: see the home file, used in 2
 - `today`: see the home file, used in 1
 - `tone`: see the home file
 - `track`: see the home file, used in 1
-- `ui`: see the home file, used in 13
+- `ui`: see the home file, used in 15
 - `wait`: places/classrooms/classrooms.js:341
 - `wear`: see the home file
 - `where`: see the home file, used in 4

@@ -31,6 +31,7 @@ pic.sun = sun;
 pic.hemi = hemi;
 ctx.night = 0;
 ctx.roomLook = () => M.S.room;
+ctx.cups = () => M.S.f?.box?.cups ?? 0;
 ctx.U = U;
 M.hands = null;
 try {

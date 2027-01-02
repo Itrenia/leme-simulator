@@ -25,6 +25,7 @@ A refactor must change nothing: `node tools/compare.mjs origin/main` builds and 
 | `game/places/<name>/` | places on campus. `dress/` is the small things outdoors |
 | `game/far/` | places one travels to: `dhs/`, `ubi/` |
 | `game/features/` | phone, weather, jobs, friends, photo mode, stickers |
+| `game/together/`, `server/` | playing together: rules and messages that game and server share, and the Cloudflare server. Read `server/README.md` |
 | `docs/NAMES.md` | every name on `ctx`, `api`, `G` and `env`, where it is made. Look here before making a new one |
 
 ## Adding something

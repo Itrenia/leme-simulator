@@ -24,7 +24,9 @@ export const FEATURE = [
   {"id":"crew","file":"features/feat_crew.js","order":100},
   {"id":"police","file":"features/feat_police.js","order":110},
   {"id":"drive","file":"features/feat_drive.js","order":120},
+  {"id":"together","file":"features/feat_together.js","order":130},
   {"id":"ubi","file":"far/ubi/feat_ubi.js","order":130},
+  {"id":"boxing","file":"features/feat_boxing.js","order":131},
 ];
 export const PLACE = [
   {"id":"ground","file":"places/campus/ground.js","order":10,"title":"the ground and the paths","weight":3,"first":true},

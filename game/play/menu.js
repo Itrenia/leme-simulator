@@ -21,6 +21,7 @@ async function menu() {
     [
       ['Campus map', 'map', { lead: 'map' }],
       ['I am stuck', 'free', { lead: 'here', sub: 'Takes you to the nearest lift' }],
+      ...(M.feat?.together ? [['Play together', 'mates', { lead: 'people', sub: M.feat.together.sub() }]] : []),
       ['Change your Leme', 'wear', { lead: 'shirt', sub: 'Outfit, face, hair, your own clothes' }],
       ['Change your room', 'room', { lead: 'bed', sub: 'Furniture, colours, lights' }],
       ...(ctx.visit
@@ -54,6 +55,7 @@ async function menu() {
     M.busy = false;
     return;
   }
+  if (r === 'mates') return M.feat.together.sheet();
   if (r === 'free') return hub.getOut();
   if (r === 'wear') return wardrobe();
   if (r === 'room') return decorate();
@@ -75,7 +77,7 @@ async function menu() {
     return;
   }
   if (r === 'new' && (await sure())) {
-    M.S = { ...fresh(), outfit: M.S.outfit, look: M.S.look, room: M.S.room, level: M.S.level };
+    M.S = { ...fresh(), outfit: M.S.outfit, look: M.S.look, room: M.S.room, level: M.S.level, f: { box: M.S.f?.box, mates: M.S.f?.mates } };
     await M.feat?.choose();
     M.track = M.pin = null;
     home();

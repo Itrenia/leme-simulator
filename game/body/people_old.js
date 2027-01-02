@@ -2,7 +2,7 @@
 // A person is ONE skinned mesh (one draw call): lofted tubes with vertex colours, bent by about 20 bones, so joints never open.
 import { cleanLook } from './look.js';
 import { backpat } from './anim_backpat.js';
-import { push, punch, crawl } from './anim_brawl.js';
+import { push, punch, crawl, box } from './anim_brawl.js';
 import { danceOf } from './dances.js';
 import * as T from '../engine/three.module.min.js';
 import { Build, painted, U } from '../engine/kit.js';
@@ -3082,6 +3082,8 @@ function addProps(b, L) {
 /** Another face for the player: skin, hair, glasses, build. {} gives Leme his own back. */
 const LEME0 = { ...ROLE.leme };
 ROLE.friend = LEME0;
+/** How another player looks: { fit: outfit id, look: { face, own } } -> what person() takes. */
+export const playerLook = ({ fit, look }) => ({ like: 'friend', ...(fit === 'own' ? look.own : WEAR[fit]), ...look.face });
 const CACHE = new Map(),
   REST = {
     spine: [null, 0, SP, 0],
@@ -3332,7 +3334,9 @@ export function person(style) {
       }
       const sit = this.sit && this.pose !== 'fall' && this.pose !== 'jump',
         air = this.pose === 'jump',
-        act = ['wave', 'startled', 'fall', 'angry', 'laugh', 'highfive', 'backpat', 'push', 'punch', 'dance', 'jump'].includes(this.pose),
+        act = ['wave', 'startled', 'fall', 'angry', 'laugh', 'highfive', 'backpat', 'push', 'punch', 'box', 'dance', 'jump'].includes(
+          this.pose,
+        ),
         go = v > 0.1 && !sit && !(this.flat && !act) && !['fall', 'startled', 'jump', 'dance'].includes(this.pose),
         pose = act
           ? this.pose
@@ -3484,6 +3488,12 @@ export function person(style) {
         const w = 0.45 * s;
         step2(1, 0.33 * s, 0.075, 0, y, 0);
         step2(0, -0.2 * s, 0.075 * cos(w) + 0.14 * sin(w), w, y, 0);
+      } else if (pose === 'box') {
+        const q = box(this.box ?? {}, t);
+        y = HIP - 0.05 - 0.13 * q.knee;
+        x = 0.1 * q.side;
+        step2(1, 0.17, 0.075, 0, y, 0.03);
+        step2(0, -0.2, 0.1, 0.35, y, -0.05);
       } else if (pose === 'fall') {
         const k = ss(0, 0.36, tp);
         leg(0, mix(-0.5, -1.62, k), mix(0.9, 0.42, k), mix(0, -0.9, k), -0.16);
@@ -3725,6 +3735,10 @@ export function person(style) {
           const [ax, ay, az] = q.hands[j];
           reach(j, ax, ay + dy, az, -0.35, -0.8, 0.9, -0.7, -0.2);
         }
+      } else if (pose === 'box') {
+        const q = box(this.box ?? {}, t);
+        trunk(q.lean, q.lean * 0.3, q.head - q.lean * 0.8, q.turn, q.side, 0);
+        for (const j of [0, 1]) reach(j, q.hands[j][0], q.hands[j][1] + dy, q.hands[j][2] + z, -0.6, 0, 0.7, -0.9, -0.3);
       } else if (pose === 'highfive') {
         const k = ss(0, 0.18, tp);
         trunk(0.05, 0.02, -0.06, turn - 0.12);
@@ -3802,6 +3816,7 @@ export function person(style) {
         if (held && L.prop !== 'mop') cu[0] = cu[1] = 0.3;
       }
       if (pose === 'backpat') cu[0] = cu[1] = backpat(tp).curl;
+      if (pose === 'box') cu[0] = cu[1] = 1.9;
       if (pose === 'push' || pose === 'punch') cu[0] = cu[1] = (pose === 'push' ? push : punch)(tp).curl;
       if (pose === 'crawl') cu[0] = cu[1] = 0.1;
       for (const j of [0, 1]) {
