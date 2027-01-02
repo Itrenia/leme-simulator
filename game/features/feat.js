@@ -3,7 +3,7 @@
 import { FEATURE } from '../index.js';
 import * as R from './feat_rules.js';
 import { FOLK } from './feat_folk.js';
-import { STICKERS, GOALS } from './feat_stickers.js';
+import { STICKERS } from './feat_stickers.js';
 const { cl, pick } = R;
 const blank = () => ({
   v: 1,
@@ -154,6 +154,7 @@ export async function attach(env) {
     /** Where the next change of mood or energy comes from: the same comfort counts once a day. null = from the hands or the world. */
     source(q) {
       act++;
+      if (q) for (const p of parts) p.on?.('act', q);
       src = q
         ? q.id === 'spot'
           ? 's:' + (q.o.id ?? q.o.text)
@@ -279,6 +280,9 @@ export async function attach(env) {
     get together() {
       return G.together;
     },
+    get guide() {
+      return G.guide;
+    },
     get live() {
       return !!G.weather?.live;
     },
@@ -342,7 +346,7 @@ export async function attach(env) {
     marks: (pos) => G.friends?.marks(pos) ?? [],
     mapTab: (close) => G.friends?.mapTab(close) ?? null,
     on(e, a) {
-      if (['jump', 'wave', 'dance', 'bump', 'five', 'photo', 'fall', 'phone'].includes(e)) count(e);
+      if (['jump', 'wave', 'dance', 'bump', 'five', 'photo', 'fall', 'phone', 'map'].includes(e)) count(e);
       for (const p of parts) p.on?.(e, a);
       if (e === 'dance') {
         const f = F();
@@ -366,7 +370,7 @@ export async function attach(env) {
     const r = await env.pickOne(
       'How hard should the week be?',
       Object.entries(R.LEVELS).map(([k, q]) => [q.name, k, { sub: q.note, pressed: k === (S.level ?? 'studio') }]),
-      { sub: 'You can change this later in the menu' },
+      { sub: 'You can change this later: Settings, Your week' },
     );
     if (r) {
       const was = S.level;
@@ -580,93 +584,34 @@ export async function attach(env) {
     G.say('Monday again. New brief, new you.', 4);
   }
 
-  // ---- the first ten minutes: one small thing to try at a time, under the day plate
-  let row = null,
-    ok = null;
-  /* what was just done, shown in the same line instead of a pop-up */ const goalNode = () => {
+  // ---- one line under the day plate: the job that runs, or what one follows in the guide (feat_guide.js)
+  let row = null;
+  const goalNode = () => {
     if (row) return row;
     row = ui.el('button', {
       id: 'goal',
       type: 'button',
       hidden: true,
-      onclick: () => (ctx.guide?.line() ? ctx.guide.sheet() : F().goalsOff || G.status?.() ? env.phone() : goalSheet()),
+      onclick: () => {
+        if (env.busy || env.mode !== 'walk') return;
+        if (ctx.guide?.line()) return ctx.guide.sheet();
+        return G.status?.() ? env.phone() : G.guide?.tap();
+      },
     });
     document.getElementById('card')?.append(row);
     return row;
   };
   function goals() {
-    const f = F(),
-      n = goalNode(),
-      W = ctx.guide?.line() ?? G.status?.();
-    if (W) {
-      const k = W.t + W.s;
-      if (n.dataset.k !== k) {
-        n.dataset.k = k;
-        n.replaceChildren(ui.icon(W.i), ui.el('span', {}, ui.el('b', {}, W.t)), ui.el('small', {}, W.s));
-      }
-      n.hidden = false;
-    }
-    if (f.goalsOff) {
-      if (!W) n.hidden = true;
-      return;
-    }
-    const S = env.S;
-    for (const g of GOALS)
-      if (!f.goals[g.id] && g.test({ f, S, P, hands: ctx.hands })) {
-        f.goals[g.id] = 1;
-        env.sfx('good');
-        ok = { t: g.done, till: performance.now() + 4500 };
-        env.save();
-      }
-    const left = GOALS.filter((g) => !f.goals[g.id]);
-    if (!left.length) {
-      f.goalsOff = true;
-      n.hidden = !W;
-      G.pay({ sanity: 5, cash: 5, why: 'Welcome tea fund' });
-      G.say('You know how everything works. $5 from the welcome tea fund.', 5);
-      env.save();
-      return;
-    }
-    if (W) return;
-    if (ok && performance.now() < ok.till) {
-      if (n.dataset.k !== ok.t) {
-        n.dataset.k = ok.t;
-        n.replaceChildren(ui.icon('check'), ui.el('span', {}, ui.el('b', {}, ok.t)));
-      }
-      n.hidden = false;
-      return;
-    }
-    const g = left[0],
-      k = `${g.id}${left.length}`;
-    if (n.dataset.k !== k) {
-      n.dataset.k = k;
-      n.replaceChildren(
-        ui.icon(g.icon),
-        ui.el('span', {}, ui.el('b', {}, g.t), ui.touch ? null : ui.key(g.key)),
-        ui.el('small', {}, `${GOALS.length - left.length} of ${GOALS.length}`),
-      );
-    }
-    n.hidden = false;
+    const n = goalNode(),
+      W = ctx.guide?.line() ?? G.status?.() ?? G.guide?.line();
+    n.hidden = !W;
+    if (!W) return;
+    const k = W.t + W.s;
+    if (n.dataset.k === k) return;
+    n.dataset.k = k;
+    n.replaceChildren(ui.icon(W.i), ui.el('span', {}, ui.el('b', {}, W.t)), ui.el('small', {}, W.s));
   }
-  const goalSheet = async () => {
-    if (env.busy) return;
-    const f = F(),
-      r = await env.board({
-        title: 'Try these first',
-        sub: `${GOALS.filter((g) => f.goals[g.id]).length} of ${GOALS.length} done`,
-        body: ui.list(
-          GOALS.map((g) =>
-            ui.row(g.t, { still: true, sub: ui.touch ? g.touch : g.desk, lead: f.goals[g.id] ? 'check' : g.icon, done: !!f.goals[g.id] }),
-          ),
-        ),
-        foot: [ui.button('Hide this list', { value: 'hide' }), ui.button('Back to campus', { kind: 'main', value: 'ok' })],
-      });
-    if (r === 'hide') {
-      f.goalsOff = true;
-      goals();
-      env.save();
-    }
-  };
+  G.goal = goals;
 
   // ---- stickers for silly things
   function stickers() {

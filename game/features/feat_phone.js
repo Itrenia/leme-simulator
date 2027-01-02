@@ -193,6 +193,7 @@ export default function (G) {
         up.at = at;
         if (G.weather) G.weather.live = at === 'sky';
         back.disabled = stack.length < 2;
+        if (!isBack && at !== 'home') G.count('app:' + at);
         box.dataset.at = at.split(':')[0];
         bar.replaceChildren(
           el('b', {}, env.clock(env.S.min)),

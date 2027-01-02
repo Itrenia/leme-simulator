@@ -6,7 +6,15 @@ Every change to the game adds a line under its date, in the same commit.
 
 ## 2 Jan 2027
 
-### New
+#
+
+### Fixed
+- Leme no longer turns invisible at the pond on phones.
+- The punch bag in the gym can be hit from right in front of it with the keys.
+
+## New
+- "Everything you can do" in the menu: a guide to 129 things in 13 chapters. Each one says how it works, can lead you there or put you there, and ticks itself off when you have done it. A new game starts with the first eleven steps.
+- A shorter menu (6 lines) and simpler settings: sound and graphics first, the rest on three pages behind them. Nothing was taken away.
 - Play together: up to 12 friends with the same code on one campus. "Play together" in the menu makes a code and a link. You see each other's Leme, say ready phrases (T), go to each other and visit each other's room. Everybody keeps their own week.
 - Friends see each other do the 5x30 now, all on the same beat. Before, they only saw you standing there.
 - A boxing ring on the lawn. Step up, the pairs are drawn, two fight and the others watch: punch, heavy punch, guard, dodge, three rounds. The champion wears the belt until somebody takes it, and every win puts a cup in the room.

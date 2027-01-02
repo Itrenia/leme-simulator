@@ -9,6 +9,7 @@ Only people who were given access to this repo can open pull requests. Want to h
 1. Make a branch.
 2. Change something in `game/`, run `node tools/check.mjs`, and try it (see the README).
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) under today's date.
+   Something new to do in the game also gets a line in `game/features/guide_list.js`, so that the guide shows it.
 4. Open a pull request: what changed, and how you tested it.
 
 Keep each pull request to one thing. Once it is merged into `main`, the website updates by itself.

@@ -336,6 +336,7 @@ export default function (G) {
   let mySay = null;
   const say = (n) => {
     cast({ t: 'say', n });
+    G.count('mates-say');
     mySay = { text: SAY[n], t: 2.6 };
     env.sfx('tick');
   };
@@ -349,6 +350,7 @@ export default function (G) {
   }
   ctx.leaveGuest = leave;
   async function visit(id) {
+    G.count('mates-visit');
     const m = mates.get(id),
       q = ctx.places.wake;
     if (id !== me && !m) return;

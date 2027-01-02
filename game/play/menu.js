@@ -20,29 +20,17 @@ async function menu() {
     'Paused',
     [
       ['Campus map', 'map', { lead: 'map' }],
-      ['I am stuck', 'free', { lead: 'here', sub: 'Takes you to the nearest lift' }],
+      ...(M.feat?.guide ? [['Everything you can do', 'guide', { lead: 'star', sub: `Tutorial and controls. ${M.feat.guide.sub()}` }]] : []),
       ...(M.feat?.together ? [['Play together', 'mates', { lead: 'people', sub: M.feat.together.sub() }]] : []),
-      ['Change your Leme', 'wear', { lead: 'shirt', sub: 'Outfit, face, hair, your own clothes' }],
-      ['Change your room', 'room', { lead: 'bed', sub: 'Furniture, colours, lights' }],
-      ...(ctx.visit
-        ? [
-            [
-              P.x > 900 ? 'Back to SUTD' : 'Visit Dunman High School',
-              'visit',
-              { lead: 'map', sub: P.x > 900 ? '35 minutes by train, $1.90' : 'Old school. 35 minutes by train, $1.90' },
-            ],
-          ]
-        : []),
-      ['Settings', 'set', { lead: 'settings', sub: 'Sound, text size, stick, graphics' }],
-      ...(M.feat?.weather ? [['Weather', 'sky', { lead: M.feat.weatherNow().i, sub: M.feat.weatherNow().n }]] : []),
-      ...(M.feat ? [['Difficulty', 'level', { lead: 'board', sub: M.feat.level.name }]] : []),
-      ['How to play', 'how', { lead: 'hand' }],
-      ['Move your week', 'code', { lead: 'note', sub: 'As a code, to another device or address' }],
-      ['New game', 'new', { lead: 'restart', sub: 'Back to Monday, week 1' }],
+      ['Your Leme and room', 'mine', { lead: 'shirt', sub: 'Outfit, face, hair, furniture, colours' }],
+      ...(ctx.visit && P.x > 900 ? [['Back to SUTD', 'visit', { lead: 'leave', sub: '35 minutes by train, $1.90' }]] : []),
+      ['Settings', 'set', { lead: 'settings', sub: 'Sound, graphics, controls, difficulty, new game' }],
+      ['I am stuck', 'free', { lead: 'here', sub: 'Takes you to the nearest lift' }],
     ],
     { sub: `${WEEK[M.S.day][0]}, week ${M.S.week}`, foot: [ui.button('Back to campus', { kind: 'main', value: 'ok' })] },
   );
   if (r === 'map') return hub.bigMap();
+  if (r === 'guide') return M.feat.guide.sheet();
   if (r === 'visit') {
     M.busy = true;
     if (drill.on) drill.leave();
@@ -57,34 +45,56 @@ async function menu() {
   }
   if (r === 'mates') return M.feat.together.sheet();
   if (r === 'free') return hub.getOut();
-  if (r === 'wear') return wardrobe();
-  if (r === 'room') return decorate();
-  if (r === 'sky') return M.feat.weatherSheet();
+  if (r === 'mine') {
+    const q = await pickOne('Your Leme and room', [
+      ['Change your Leme', 'wear', { lead: 'shirt', sub: 'Outfit, face, hair, your own clothes' }],
+      ['Change your room', 'room', { lead: 'bed', sub: 'Furniture, colours, lights' }],
+    ]);
+    if (q === 'wear') return wardrobe();
+    if (q === 'room') return decorate();
+    return menu();
+  }
+  if (r === 'set' && (await options())) return menu();
+}
+/** The rarer things: how the week is, and starting again. True = one goes on with the settings. */
+async function week() {
+  const r = await pickOne('Your week', [
+    ...(M.feat ? [['Difficulty', 'level', { lead: 'board', sub: M.feat.level.name }]] : []),
+    ...(M.feat?.weather ? [['Weather', 'sky', { lead: M.feat.weatherNow().i, sub: M.feat.weatherNow().n }]] : []),
+    ['Move your week', 'code', { lead: 'note', sub: 'As a code, to another device or address' }],
+    ['New game', 'new', { lead: 'restart', sub: 'Back to Monday, week 1' }],
+  ]);
   if (r === 'level') {
     await M.feat.choose();
-    return menu();
+    return week();
   }
-  if (r === 'set') {
-    await options();
-    return menu();
-  }
-  if (r === 'how') {
-    await howTo();
-    return menu();
+  if (r === 'sky') {
+    await M.feat.weatherSheet();
+    return false;
   }
   if (r === 'code') {
     await moveWeek();
-    return;
+    return false;
   }
-  if (r === 'new' && (await sure())) {
-    M.S = { ...fresh(), outfit: M.S.outfit, look: M.S.look, room: M.S.room, level: M.S.level, f: { box: M.S.f?.box, mates: M.S.f?.mates } };
+  if (r === 'new') {
+    if (!(await sure())) return week();
+    M.S = {
+      ...fresh(),
+      outfit: M.S.outfit,
+      look: M.S.look,
+      room: M.S.room,
+      level: M.S.level,
+      f: { box: M.S.f?.box, mates: M.S.f?.mates, guide: M.S.f?.guide && { d: M.S.f.guide.d, c: null } },
+    };
     await M.feat?.choose();
     M.track = M.pin = null;
     home();
     showModel();
     list();
     save();
+    return false;
   }
+  return true;
 }
 const moveWeek = async () => {
   const m = await import('../features/feat_save.js');
@@ -159,24 +169,12 @@ pic.onSlow = () => {
   ui.applySettings();
   toast('Still slow? Menu, Settings, Graphics: Lowest. Plain light, but it runs.', 8);
 };
-/** Settings are kept apart from the week. Graphics need a fresh start of the page; the place where one stands is kept. */
-async function options() {
-  const was = OPT.gfx,
-    ap = () => ui.applySettings();
-  await board({
-    title: 'Settings',
-    cls: 'u-settings',
-    body: [
-      ui.slider('Sound', {
-        icon: 'sound',
-        value: OPT.sound,
-        format: (v) => (v ? `${v}%` : 'Off'),
-        on: (v) => {
-          OPT.sound = v;
-          if (M.out) M.out.gain.value = v / 120;
-          ap();
-        },
-      }),
+/** Settings are kept apart from the week: three that matter on the first page, the rest one step further. Graphics need a fresh start of the page; the place where one stands is kept. */
+const ap = () => ui.applySettings(),
+  page = (title, body) =>
+    board({ title, cls: 'u-settings', body: body.filter(Boolean), foot: [ui.button('Back', { kind: 'main', value: 'ok' })] }),
+  controls = () =>
+    page('Controls and text', [
       ui.slider('Look speed', {
         icon: 'look',
         min: 40,
@@ -189,6 +187,19 @@ async function options() {
           ap();
         },
       }),
+      ui.segments(
+        'Text',
+        [
+          ['Normal', 1],
+          ['Large', 1.3],
+        ],
+        OPT.text,
+        (v) => {
+          OPT.text = v;
+          ap();
+        },
+        { icon: 'text' },
+      ),
       touch
         ? ui.segments(
             'Walk with',
@@ -204,19 +215,47 @@ async function options() {
             { icon: 'stick' },
           )
         : null,
-      ui.segments(
-        'Text',
-        [
-          ['Normal', 1],
-          ['Large', 1.3],
-        ],
-        OPT.text,
-        (v) => {
-          OPT.text = v;
-          ap();
-        },
-        { icon: 'text' },
-      ),
+      touch
+        ? ui.segments(
+            'Buttons',
+            [
+              ['Small', 0.85],
+              ['Normal', 1],
+              ['Large', 1.2],
+            ],
+            OPT.big,
+            (v) => {
+              OPT.big = v;
+              ap();
+            },
+          )
+        : null,
+      touch && 'vibrate' in navigator
+        ? ui.segments(
+            'Vibration',
+            [
+              ['On', 1],
+              ['Off', 0],
+            ],
+            OPT.buzz,
+            (v) => {
+              OPT.buzz = v;
+              ap();
+            },
+          )
+        : null,
+      touch && document.fullscreenEnabled
+        ? ui.button('Full screen on or off', {
+            on: () =>
+              (document.fullscreenElement
+                ? document.exitFullscreen()
+                : document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+              ).catch(() => 0),
+          })
+        : null,
+    ]),
+  finer = () =>
+    page('Picture, in detail', [
       ui.segments(
         'Frame rate',
         [['30', 30], ['60', 60], ...(touch ? [] : [['Max', 0]])],
@@ -270,35 +309,6 @@ async function options() {
           picture();
         },
       ),
-      touch
-        ? ui.segments(
-            'Buttons',
-            [
-              ['Small', 0.85],
-              ['Normal', 1],
-              ['Large', 1.2],
-            ],
-            OPT.big,
-            (v) => {
-              OPT.big = v;
-              ap();
-            },
-          )
-        : null,
-      touch && 'vibrate' in navigator
-        ? ui.segments(
-            'Vibration',
-            [
-              ['On', 1],
-              ['Off', 0],
-            ],
-            OPT.buzz,
-            (v) => {
-              OPT.buzz = v;
-              ap();
-            },
-          )
-        : null,
       ui.segments(
         'Frame counter',
         [
@@ -311,40 +321,68 @@ async function options() {
           ap();
         },
       ),
-      touch && document.fullscreenEnabled
-        ? ui.button('Full screen on or off', {
-            on: () =>
-              (document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-              ).catch(() => 0),
-          })
-        : null,
-      ui.segments(
-        'Graphics',
-        [
-          ['Lowest', 'potato'],
-          ['Low', 'low'],
-          ['Medium', 'medium'],
-          ['High', 'high'],
-        ],
-        POTATO ? 'potato' : gfx,
-        (v) => {
-          OPT.gfx = v;
-          ap();
-        },
-        {
-          icon: 'camera',
-          note: 'Low runs smoother and saves battery. Lowest is for computers that struggle: plain light, no shadows. A change loads the campus again, nothing is lost.',
-        },
-      ),
-    ].filter(Boolean),
-    foot: [ui.button('Done', { kind: 'main', value: 'ok' })],
-  });
+    ]);
+/** True = back to the menu. */
+async function options() {
+  const was = OPT.gfx;
+  let s,
+    r,
+    menuAgain = true;
+  for (;;) {
+    const go = (t, v, lead, sub) => ui.row(t, { lead, sub, end: 'next', on: () => s.close(v) });
+    r = await board({
+      title: 'Settings',
+      open: (q) => (s = q),
+      body: [
+        ui.slider('Sound', {
+          icon: 'sound',
+          value: OPT.sound,
+          format: (v) => (v ? `${v}%` : 'Off'),
+          on: (v) => {
+            OPT.sound = v;
+            if (M.out) M.out.gain.value = v / 120;
+            ap();
+          },
+        }),
+        ui.segments(
+          'Graphics',
+          [
+            ['Lowest', 'potato'],
+            ['Low', 'low'],
+            ['Medium', 'medium'],
+            ['High', 'high'],
+          ],
+          POTATO ? 'potato' : gfx,
+          (v) => {
+            OPT.gfx = v;
+            ap();
+          },
+          {
+            icon: 'camera',
+            note: 'Low runs smoother and saves battery. Lowest is for computers that struggle: plain light, no shadows. A change loads the campus again, nothing is lost.',
+          },
+        ),
+        ui.list([
+          go('Controls and text', 'hand', 'stick', touch ? 'Look speed, text size, stick, buttons' : 'Look speed, text size'),
+          go('Picture, in detail', 'fine', 'camera', 'Frame rate, sharpness, view distance, shadows'),
+          go('Your week', 'week', 'board', 'Difficulty, weather, move to another device, new game'),
+        ]),
+      ],
+      foot: [ui.button('Done', { kind: 'main', value: 'ok' })],
+    });
+    if (r === 'hand') await controls();
+    else if (r === 'fine') await finer();
+    else if (r !== 'week') break;
+    else if (!(await week())) {
+      menuAgain = false;
+      break;
+    }
+  }
   if (OPT.gfx !== was && OPT.gfx !== (POTATO ? 'potato' : gfx) && !hub.Q.has('need')) {
     M.keep();
     location.reload();
   }
+  return menuAgain;
 }
 /** Where one stands is kept too, so that a closed tab costs nothing. */
 M.keep = () => {

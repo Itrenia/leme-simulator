@@ -1047,7 +1047,7 @@ export function attach(ctx) {
         r = Math.min(h.R, 0.6),
         d = Math.max(0, hypot(dx, dz) - r * 0.6),
         y = h.c.y - P.y;
-      if (d > 1.35 || y < -0.3 || y > 2.2) return;
+      if (d > 1.35 || y < -0.3 || y > 2.2 + clamp(h.R - 0.8, 0, 0.4)) return; // a long thing, like the punch bag, hangs down to where one is
       const a = (dx * fx + dz * fz) / (hypot(dx, dz) || 1);
       if (a < 0.55 && d > 0.25) return;
       const s =
@@ -2162,9 +2162,11 @@ export function attach(ctx) {
       );
       wrote(h.node);
     };
+  let last = null;
   function press(h, on) {
     if (h.down === on || !h.ready) return;
     h.down = on;
+    last = h;
     btns.add(h);
     if (h.auto) {
       h.auto = false;
@@ -3732,6 +3734,9 @@ export function attach(ctx) {
     },
     get focus() {
       return focus;
+    },
+    /** The button or switch pressed last. */ get last() {
+      return last;
     },
     get grab() {
       return grab;
