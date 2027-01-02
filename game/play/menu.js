@@ -112,7 +112,11 @@ const howTo = () =>
     body: ui.list(
       (touch
         ? [
-            ['stick', `${OPT.hand === 'left' ? 'Right' : 'Left'} thumb walks`, 'Push past the ring to run, all the way out to sprint'],
+            [
+              'stick',
+              `${OPT.hand === 'left' ? 'Right' : 'Left'} thumb walks`,
+              'Push past the ring to run, all the way out to sprint, out and out again for ultra speed',
+            ],
             ['look', 'Other thumb looks around', 'Put it on a thing and move to take hold of it'],
             ['jump', 'Jump', 'Onto benches, tables, planters'],
             ['crouch', 'Crouch', 'Press again to lie down and crawl'],
@@ -121,7 +125,7 @@ const howTo = () =>
             ['here', 'Orange', 'The big button does what is near. The sign shows the way'],
           ]
         : [
-            ['W A S D', 'Walk', 'Shift to run, tap Shift twice to sprint'],
+            ['W A S D', 'Walk', 'Shift to run, tap it twice to sprint, three times for ultra speed'],
             ['Drag', 'Look around', 'Drag on a thing to take hold of it'],
             ['E', 'Do what is near'],
             ['Space', 'Jump'],

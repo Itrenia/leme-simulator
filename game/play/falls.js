@@ -118,7 +118,7 @@ function jump() {
   if (M.hands?.seat) return M.hands.stand();
   if (M.hands?.held?.mass > 9) return;
   wake();
-  M.vy = (M.S.energy < 10 || FALL.limp > 0 ? 3.6 : 5.7) * (ctx.outfit?.jump?.() ?? 1);
+  M.vy = (FALL.limp > 0 ? 3.6 : 5.7) * (ctx.outfit?.jump?.() ?? 1);
   P.air = true;
   M.feat?.on('jump');
   M.S.energy = clamp(M.S.energy - 0.15, 0, 100);

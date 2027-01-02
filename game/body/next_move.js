@@ -1,4 +1,4 @@
-// Crouch and sprint. attach(ctx) is called by main.js once; main.js asks it for the speed and tells it when to draw the figure.
+// Crouch, sprint and the ultra sprint. attach(ctx) is called by main.js once; main.js asks it for the speed and tells it when to draw the figure.
 // ctx.crouch = { P, on, deep, under(solid, y) } is read by core.js (pushOut) and next_police.js (hiding).
 // Which tables are open below is found out from their meshes: a cut 30 cm above the floor. Few lines there = legs, many = a cupboard.
 import { inside } from '../engine/plan.js';
@@ -6,14 +6,17 @@ import * as ui from '../engine/ui.js';
 const max2 = Math.max,
   clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-export const FAST = { walk: 3.4, run: 6.6, sprint: 9.5, creep: 1.6, secs: 6 };
+export const FAST = { walk: 3.4, run: 6.6, sprint: 9.5, ultra: 26, creep: 1.6 };
 export function attach(ctx) {
-  const me = { flat: false, down: 0, on: false, duck: 0, deep: 0, dash: 0, power: 1, spent: false, sprinting: false },
+  const me = { flat: false, down: 0, on: false, duck: 0, deep: 0, dash: 0, sprinting: false, ultra: false },
     C = (ctx.crouch = { P: null, on: false, deep: false, under });
   let low = false /* something is right over him */,
     asked = false,
     held = 0,
     tapT = -9,
+    taps = 0,
+    wasFar = false,
+    farT = -9,
     still = 0,
     said = 0;
   const now = () => performance.now() / 1000;
@@ -234,51 +237,23 @@ export function attach(ctx) {
     e.preventDefault();
     toggle();
   });
+  const ultra = () => {
+    if (me.ultra) return;
+    me.ultra = true;
+    ctx.env?.sfx?.('good');
+  };
+  /** Shift: twice = sprint, three times = ultra. */
+  const tap = () => {
+    const t = now();
+    taps = t - tapT < 0.36 ? taps + 1 : 1;
+    tapT = t;
+    if (taps >= 2) asked = true;
+    if (taps >= 3) ultra();
+  };
   addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || busy() || !/^Shift/.test(e.code)) return;
-    const t = now();
-    if (t - tapT < 0.36) {
-      asked = true;
-      tapT = -9;
-    } else tapT = t;
+    tap();
   });
-
-  // ---- the ring
-  const NS = 'http://www.w3.org/2000/svg',
-    ring = document.createElementNS(NS, 'svg'),
-    arc = document.createElementNS(NS, 'circle'),
-    back = document.createElementNS(NS, 'circle');
-  ring.id = 'stamina';
-  ring.setAttribute('viewBox', '0 0 40 40');
-  ring.setAttribute('aria-hidden', 'true');
-  for (const c of [back, arc]) {
-    c.setAttribute('cx', 20);
-    c.setAttribute('cy', 20);
-    c.setAttribute('r', 15);
-    c.setAttribute('pathLength', 100);
-    ring.append(c);
-  }
-  document.querySelector('.hud')?.append(ring);
-  let wasK = -1;
-  function draw(P) {
-    const on = me.power < 0.995 || me.dash > 0.2,
-      k = Math.round(me.power * 100);
-    if (on !== ring.hasAttribute('data-on')) ring.toggleAttribute('data-on', on);
-    if (!on) return;
-    if (k !== wasK) {
-      wasK = k;
-      arc.setAttribute('stroke-dasharray', `${k} 100`);
-      ring.toggleAttribute('data-low', me.spent || k < 25);
-    }
-    const cam = ctx.env?.camera;
-    if (!cam) return;
-    const e = cam.matrixWorld.elements,
-      v = cam.position
-        .clone()
-        .set(P.x + e[0] * 0.62, P.y + 1.55, P.z + e[2] * 0.62)
-        .project(cam);
-    ring.style.translate = `${((v.x / 2 + 0.5) * innerWidth).toFixed(1)}px ${((0.5 - v.y / 2) * innerHeight).toFixed(1)}px`;
-  }
 
   return Object.defineProperties(
     me,
@@ -304,35 +279,25 @@ export function attach(ctx) {
         C.deep = low;
         const far = stick?.run && (stick.d ?? 0) > (me.sprinting ? 1.5 : 1.8),
           go = m > 0.3;
+        // a thumb: out to the edge is a sprint, out and out again within a moment is ultra
+        if (far && !wasFar && now() - farT < 0.7) ultra();
+        if (far) farT = now();
+        wasFar = far;
         still = go ? 0 : still + dt;
-        if (still > 0.25) asked = false;
+        if (still > 0.25) asked = me.ultra = false;
         const wish = (asked || far) && go && !me.on && !P.air;
         if (me.on && asked) {
           asked = false;
         }
-        me.sprinting = !!(wish || (me.sprinting && P.air && go)) && !me.spent && S.energy > 8;
-        if (me.sprinting) {
-          me.power -= dt / FAST.secs;
-          S.energy = Math.max(0, S.energy - dt * 0.22);
-          if (me.power <= 0) {
-            me.power = 0;
-            me.spent = true;
-            asked = false;
-            if (now() - said > 6) {
-              said = now();
-              ui.toast('Out of breath.', 1.6);
-            }
-          }
-        } else {
-          me.power = Math.min(1, me.power + dt / (go ? 13 : 8));
-          if (me.power > 0.35) me.spent = false;
-        }
+        me.sprinting = !!(wish || (me.sprinting && P.air && go));
+        if (!me.sprinting && !asked && !far) me.ultra = false;
         const k = ctx.outfit?.speed?.() ?? 1;
         return me.flat
           ? 1.25
           : me.on
             ? FAST.creep * (low ? 0.8 : 1)
-            : (me.sprinting ? FAST.sprint : runs || asked ? FAST.run : FAST.walk) * (runs || me.sprinting ? k : 1);
+            : (me.sprinting ? (me.ultra ? FAST.ultra : FAST.sprint) : runs || asked ? FAST.run : FAST.walk) *
+              (runs || me.sprinting ? k : 1);
       },
       /** Metres the camera comes down, share of the wider view, most tilt. */ get low() {
         return me.duck * 0.62 + max2(me.deep * 0.33, me.down * 0.5);
@@ -347,7 +312,7 @@ export function attach(ctx) {
         return me.on;
       },
       get stride() {
-        return me.sprinting ? 2.1 : 0;
+        return me.sprinting ? (me.ultra ? 4 : 2.1) : 0;
       },
       figure(leme, dt, P) {
         if (['dance', 'fall', 'phone'].includes(leme.pose) && me.on && !low) set(false);
@@ -355,11 +320,10 @@ export function attach(ctx) {
         me.deep = damp(me.deep, low ? 1 : 0, 11, dt);
         me.down = damp(me.down, me.flat && !P.air ? 1 : 0, 9, dt);
         leme.flat = me.flat && !P.air;
-        me.dash = damp(me.dash, me.sprinting && P.v > 6 ? 1 : 0, 6, dt);
+        me.dash = damp(me.dash, me.sprinting && P.v > 6 ? (me.ultra ? 2 : 1) : 0, 6, dt);
         leme.duck = me.duck;
         leme.deep = me.deep;
-        leme.dash = me.dash;
-        draw(P);
+        leme.dash = Math.min(1, me.dash);
       },
     }),
   );

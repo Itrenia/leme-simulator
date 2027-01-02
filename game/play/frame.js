@@ -247,7 +247,7 @@ function frame1(now) {
   if (M.mode === 'walk') {
     {
       const w = Math.min(raw, 0.25),
-        n = Math.max(1, Math.ceil(w / 0.05));
+        n = Math.max(1, Math.ceil(w / 0.05), Math.ceil((P.v * w) / 0.28)); // short steps: nobody runs through a wall
       for (let i = 0; i < n && M.mode === 'walk'; i++) walk(w / n);
     }
     M.feat?.tick(dt);
