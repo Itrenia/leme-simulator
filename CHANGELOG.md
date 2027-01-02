@@ -29,8 +29,8 @@ Every change to the game adds a line under its date, in the same commit.
 - New: the back pat. Walk up close behind somebody who is standing and look at their back: the button offers "Pat ... on the back". Leme does it with both hands, and it looks like tying a ribbon on their back. They have something to say about it.
 
 ### A faster start
-- The title screen comes up about two seconds sooner on a computer and about one second sooner on a phone. The graphics card now gets its work while the campus is still being drawn, not after.
-- Less stutter in the first seconds after the start, and when you walk into a room for the first time. A room that is still being built now shows up when it is complete, not piece by piece.
+- The title screen comes up about half a second sooner, and the whole campus is there about three and a half seconds sooner (measured on a laptop-class graphics chip). The graphics card gets its work while the campus is still being built, not after.
+- Much less stutter right after "Start Monday" and when you first walk into a room: a room appears when it is complete, with its shaders ready.
 
 ## 31 Dec 2026
 
