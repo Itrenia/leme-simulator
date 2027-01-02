@@ -49,8 +49,10 @@ const [oldGame, kept] = old(),
   B = path.join(cache, 'new-' + process.pid);
 go(oldGame, A);
 go(root + 'game', B);
+const LONG = ['people', 'week', 'monkey', 'farmonkey'];
+all.sort((a, b) => LONG.includes(b[2][0]) - LONG.includes(a[2][0]));
 const t0 = Date.now(),
-  lanes = Math.max(2, Math.min(8, os.cpus().length >> 1));
+  lanes = Math.max(2, Math.min(14, Math.floor(os.cpus().length * 0.6), Math.floor(os.freemem() / 1.5e9)));
 await Promise.all(
   Array.from({ length: lanes }, async () => {
     for (let q; (q = all.shift());) {
