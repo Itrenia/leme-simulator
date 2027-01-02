@@ -37,20 +37,33 @@ export function seed(n = 1) {
 
 function page(query, store) {
   const win = new Window({ url: 'http://localhost/' + query, width: 1280, height: 720 });
-  win.document.write(fs.readFileSync(GAME + '/index.html', 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<link[^>]*>/g, ''));
+  win.document.write(
+    fs
+      .readFileSync(GAME + '/index.html', 'utf8')
+      .replace(/<script[\s\S]*?<\/script>/g, '')
+      .replace(/<link[^>]*>/g, ''),
+  );
   const grad = { addColorStop: noop };
   const pixels = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * Math.max(1, w | 0) * Math.max(1, h | 0)) });
   const c2d = (cv) =>
-    new Proxy({ canvas: cv }, {
-      get(t, k) {
-        if (k in t) return t[k];
-        if (k === 'measureText') return (s) => ({ width: String(s).length * 0.5 * parseFloat(/([\d.]+)px/.exec(String(t.font ?? '10px'))?.[1] ?? 10), actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 });
-        if (k === 'getImageData') return (x, y, w, h) => pixels(w, h);
-        if (k === 'createImageData') return (w, h) => pixels(w, h);
-        if (/create(Linear|Radial|Conic)Gradient|createPattern/.test(k)) return () => grad;
-        return noop;
+    new Proxy(
+      { canvas: cv },
+      {
+        get(t, k) {
+          if (k in t) return t[k];
+          if (k === 'measureText')
+            return (s) => ({
+              width: String(s).length * 0.5 * parseFloat(/([\d.]+)px/.exec(String(t.font ?? '10px'))?.[1] ?? 10),
+              actualBoundingBoxAscent: 8,
+              actualBoundingBoxDescent: 2,
+            });
+          if (k === 'getImageData') return (x, y, w, h) => pixels(w, h);
+          if (k === 'createImageData') return (w, h) => pixels(w, h);
+          if (/create(Linear|Radial|Conic)Gradient|createPattern/.test(k)) return () => grad;
+          return noop;
+        },
       },
-    });
+    );
   const C = win.HTMLCanvasElement.prototype;
   C.getContext = function (k) {
     return k === '2d' ? (this.__c ??= c2d(this)) : null;
@@ -72,7 +85,8 @@ function page(query, store) {
       return win.document.body;
     },
   });
-  const keep = /^(undefined|NaN|Infinity|globalThis|eval|performance|console|setTimeout|clearTimeout|setInterval|clearInterval|queueMicrotask|process|fetch|URL|URLSearchParams)$/;
+  const keep =
+    /^(undefined|NaN|Infinity|globalThis|eval|performance|console|setTimeout|clearTimeout|setInterval|clearInterval|queueMicrotask|process|fetch|URL|URLSearchParams)$/;
   for (const k of Object.getOwnPropertyNames(win))
     if (!keep.test(k) && !(k in globalThis && /^[A-Z]/.test(k) && !/^(Event|KeyboardEvent|CustomEvent|EventTarget|Image|Node|DOM)/.test(k)))
       try {
@@ -80,40 +94,134 @@ function page(query, store) {
       } catch {
         /* Node keeps its own */
       }
-  for (const k of ['Event', 'KeyboardEvent', 'CustomEvent', 'PointerEvent', 'HTMLElement', 'HTMLCanvasElement', 'Element', 'Node']) globalThis[k] = win[k];
+  for (const k of ['Event', 'KeyboardEvent', 'CustomEvent', 'PointerEvent', 'HTMLElement', 'HTMLCanvasElement', 'Element', 'Node'])
+    globalThis[k] = win[k];
   const bind = (k) => win[k].bind(win);
   Object.assign(globalThis, {
-    window: globalThis, self: globalThis, document: win.document, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
-    addEventListener: bind('addEventListener'), removeEventListener: bind('removeEventListener'), dispatchEvent: bind('dispatchEvent'),
+    window: globalThis,
+    self: globalThis,
+    document: win.document,
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    addEventListener: bind('addEventListener'),
+    removeEventListener: bind('removeEventListener'),
+    dispatchEvent: bind('dispatchEvent'),
     matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
   });
   const box = (o = {}) => {
     const m = new Map(Object.entries(o));
-    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), get length() { return m.size; }, all: () => Object.fromEntries(m) };
+    return {
+      getItem: (k) => m.get(k) ?? null,
+      setItem: (k, v) => m.set(k, String(v)),
+      removeItem: (k) => m.delete(k),
+      get length() {
+        return m.size;
+      },
+      all: () => Object.fromEntries(m),
+    };
   };
   const put = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
   put('location', win.location);
   put('navigator', { userAgent: 'node', maxTouchPoints: 0, vibrate: noop, hardwareConcurrency: 4, language: 'en' });
   // sound: silent, but it refuses broken numbers as a browser does
-  const check = (k) => (...a) => {
-    for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw new TypeError(`sound: ${k} got ${v}`);
-  };
-  const param = () => new Proxy({ value: 0 }, { get: (t, k) => (k in t ? t[k] : typeof k === 'string' && /(Time|Ramp|Values)/.test(k) ? check(k) : undefined), set: (t, k, v) => (check(k)(v), (t[k] = v), true) });
+  const check =
+    (k) =>
+    (...a) => {
+      for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw new TypeError(`sound: ${k} got ${v}`);
+    };
+  const param = () =>
+    new Proxy(
+      { value: 0 },
+      {
+        get: (t, k) => (k in t ? t[k] : typeof k === 'string' && /(Time|Ramp|Values)/.test(k) ? check(k) : undefined),
+        set: (t, k, v) => (check(k)(v), (t[k] = v), true),
+      },
+    );
   const node = () => {
     const o = {};
-    return new Proxy(o, { get: (t, k) => (k in t ? t[k] : k === 'connect' ? (q) => q : /^(start|stop)$/.test(k) ? check(k) : /^(disconnect|addEventListener|removeEventListener|setPeriodicWave)$/.test(k) ? noop : typeof k === 'string' && k !== 'then' ? (t[k] = param()) : undefined) });
+    return new Proxy(o, {
+      get: (t, k) =>
+        k in t
+          ? t[k]
+          : k === 'connect'
+            ? (q) => q
+            : /^(start|stop)$/.test(k)
+              ? check(k)
+              : /^(disconnect|addEventListener|removeEventListener|setPeriodicWave)$/.test(k)
+                ? noop
+                : typeof k === 'string' && k !== 'then'
+                  ? (t[k] = param())
+                  : undefined,
+    });
   };
-  put('Path2D', class { addPath() {} moveTo() {} lineTo() {} arc() {} closePath() {} rect() {} ellipse() {} quadraticCurveTo() {} bezierCurveTo() {} roundRect() {} });
-  put('AudioContext', class {
-    state = 'running'; sampleRate = 8000; destination = node(); listener = node();
-    get currentTime() { return performance.now() / 1000; }
-    resume() { return Promise.resolve(); }
-    suspend() { return Promise.resolve(); }
-    close() { return Promise.resolve(); }
-    createBuffer(c, n, sampleRate) { const d = new Float32Array(Math.max(1, n | 0)); return { length: d.length, sampleRate, duration: d.length / sampleRate, numberOfChannels: c, getChannelData: () => d, copyToChannel: noop }; }
-    decodeAudioData() { return Promise.resolve(this.createBuffer(1, 8)); }
-  });
-  for (const k of ['Oscillator', 'Gain', 'BufferSource', 'BiquadFilter', 'DynamicsCompressor', 'StereoPanner', 'Delay', 'WaveShaper', 'Convolver', 'Analyser', 'Panner', 'ChannelMerger', 'ConstantSource', 'PeriodicWave']) AudioContext.prototype['create' + k] = node;
+  put(
+    'Path2D',
+    class {
+      addPath() {}
+      moveTo() {}
+      lineTo() {}
+      arc() {}
+      closePath() {}
+      rect() {}
+      ellipse() {}
+      quadraticCurveTo() {}
+      bezierCurveTo() {}
+      roundRect() {}
+    },
+  );
+  put(
+    'AudioContext',
+    class {
+      state = 'running';
+      sampleRate = 8000;
+      destination = node();
+      listener = node();
+      get currentTime() {
+        return performance.now() / 1000;
+      }
+      resume() {
+        return Promise.resolve();
+      }
+      suspend() {
+        return Promise.resolve();
+      }
+      close() {
+        return Promise.resolve();
+      }
+      createBuffer(c, n, sampleRate) {
+        const d = new Float32Array(Math.max(1, n | 0));
+        return {
+          length: d.length,
+          sampleRate,
+          duration: d.length / sampleRate,
+          numberOfChannels: c,
+          getChannelData: () => d,
+          copyToChannel: noop,
+        };
+      }
+      decodeAudioData() {
+        return Promise.resolve(this.createBuffer(1, 8));
+      }
+    },
+  );
+  for (const k of [
+    'Oscillator',
+    'Gain',
+    'BufferSource',
+    'BiquadFilter',
+    'DynamicsCompressor',
+    'StereoPanner',
+    'Delay',
+    'WaveShaper',
+    'Convolver',
+    'Analyser',
+    'Panner',
+    'ChannelMerger',
+    'ConstantSource',
+    'PeriodicWave',
+  ])
+    AudioContext.prototype['create' + k] = node;
   put('localStorage', box(store));
   put('sessionStorage', box());
 }
@@ -125,9 +233,21 @@ export async function boot({ query = '?tier=medium', store, dice = 1, wait = tru
   globalThis.__fake = {
     Renderer: function (o) {
       return deep({
-        domElement: o.canvas, shadowMap: {}, debug: {}, info: { render: { calls: 0, triangles: 0 }, memory: {}, programs: [] }, properties: { get: () => ({}) },
-        capabilities: { getMaxAnisotropy: () => 1, maxTextureSize: 4096, isWebGL2: true }, extensions: { has: () => false, get: () => null },
-        getContext: () => gl, getPixelRatio: () => 1, setAnimationLoop: noop, compile: () => new Set(), getSize: (v) => v.set?.(1280, 720) ?? v, getDrawingBufferSize: (v) => v.set?.(1280, 720) ?? v, getRenderTarget: () => null, toneMappingExposure: 1,
+        domElement: o.canvas,
+        shadowMap: {},
+        debug: {},
+        info: { render: { calls: 0, triangles: 0 }, memory: {}, programs: [] },
+        properties: { get: () => ({}) },
+        capabilities: { getMaxAnisotropy: () => 1, maxTextureSize: 4096, isWebGL2: true },
+        extensions: { has: () => false, get: () => null },
+        getContext: () => gl,
+        getPixelRatio: () => 1,
+        setAnimationLoop: noop,
+        compile: () => new Set(),
+        getSize: (v) => v.set?.(1280, 720) ?? v,
+        getDrawingBufferSize: (v) => v.set?.(1280, 720) ?? v,
+        getRenderTarget: () => null,
+        toneMappingExposure: 1,
       });
     },
     PMREM: class {
@@ -149,7 +269,8 @@ export async function boot({ query = '?tier=medium', store, dice = 1, wait = tru
   process.on('exit', () => (console.error = say));
   seed(dice);
   // every handled thing (hands) goes into a Set when it is ready: that is the one place to see them all
-  const handles = (globalThis.__handles = []), add = Set.prototype.add;
+  const handles = (globalThis.__handles = []),
+    add = Set.prototype.add;
   Set.prototype.add = function (h) {
     if (h && typeof h === 'object' && h.type && h.o && h.mw && !h.__seen) {
       h.__seen = true;

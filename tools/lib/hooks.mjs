@@ -11,6 +11,10 @@ registerHooks({
     if (!url.endsWith('?stand-in')) return next(url, context);
     const real = url.replace('?stand-in', '?real-three');
     // a local export wins over the same name from "export *"
-    return { format: 'module', shortCircuit: true, source: `export * from '${real}'; export const WebGLRenderer = globalThis.__fake.Renderer; export const PMREMGenerator = globalThis.__fake.PMREM;` };
+    return {
+      format: 'module',
+      shortCircuit: true,
+      source: `export * from '${real}'; export const WebGLRenderer = globalThis.__fake.Renderer; export const PMREMGenerator = globalThis.__fake.PMREM;`,
+    };
   },
 });

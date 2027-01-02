@@ -1,7 +1,8 @@
 // Time that only moves when told to. Waits cost nothing and two runs come out the same.
 const real = { setTimeout: globalThis.setTimeout, setImmediate: globalThis.setImmediate, now: performance.now.bind(performance) };
 export const realNow = real.now;
-let now = 1000, n = 0;
+let now = 1000,
+  n = 0;
 const jobs = new Map();
 const START = Date.UTC(2027, 0, 2, 4);
 export function install() {
@@ -34,7 +35,7 @@ function run(j) {
 }
 export async function advance(ms) {
   const end = now + ms;
-  for (let j; (j = next()) && j.at <= end; ) {
+  for (let j; (j = next()) && j.at <= end;) {
     run(j);
     await settle(1);
   }
@@ -43,8 +44,13 @@ export async function advance(ms) {
 }
 /** Moves the clock on by itself until p is there. */
 export async function until(p, { quiet = 6 } = {}) {
-  let done = false, out, bad;
-  p.then((v) => ((done = true), (out = v)), (e) => ((done = true), (bad = e)));
+  let done = false,
+    out,
+    bad;
+  p.then(
+    (v) => ((done = true), (out = v)),
+    (e) => ((done = true), (bad = e)),
+  );
   const t0 = real.now();
   while (!done) {
     await settle(quiet);
@@ -57,4 +63,8 @@ export async function until(p, { quiet = 6 } = {}) {
   if (bad) throw bad;
   return out;
 }
-export const clock = { get now() { return now; } };
+export const clock = {
+  get now() {
+    return now;
+  },
+};

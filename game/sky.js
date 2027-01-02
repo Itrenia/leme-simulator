@@ -3,7 +3,16 @@
 import * as T from './three.module.min.js';
 import { U, LOW } from './kit.js';
 export function createSky(scene) {
-  const sky = new T.Mesh(new T.SphereGeometry(480, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uSun: U.sun, uDay: U.day, uDusk: U.dusk, uTime: U.time, uWet: U.wet, tSurf: U.surf }, defines: { SLICES: LOW ? 5 : 18 }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform vec3 uSun;uniform float uDay,uDusk,uTime,uWet;uniform highp sampler2DArray tSurf;
+  const sky = new T.Mesh(
+    new T.SphereGeometry(480, 32, 20),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: { uSun: U.sun, uDay: U.day, uDusk: U.dusk, uTime: U.time, uWet: U.wet, tSurf: U.surf },
+      defines: { SLICES: LOW ? 5 : 18 },
+      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 d;uniform vec3 uSun;uniform float uDay,uDusk,uTime,uWet;uniform highp sampler2DArray tSurf;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.7,78.2)))*43758.5);}
 float big(vec2 p){vec4 a=textureLod(tSurf,vec3(p*.11,0.),0.);return a.a;}
 float fine(vec2 p){return textureLod(tSurf,vec3(p*.31+.37,0.),0.).a*.62+textureLod(tSurf,vec3(p*.93+.11,0.),0.).b*.38;}
@@ -22,6 +31,11 @@ if(v.y>.004){ float ca=0.; vec2 q=v.xz/(v.y+.22); float veil=smoothstep(.42,.85,
 c=mix(c,mix(vec3(.055,.065,.085),vec3(.60,.65,.68),uDay),uWet*.45*(1.-.5*y)); gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`.replace('LOW_K', LOW ? '9.' : '5.5') })); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
+}`.replace('LOW_K', LOW ? '9.' : '5.5'),
+    }),
+  );
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  scene.add(sky);
   return sky;
 }

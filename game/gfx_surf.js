@@ -1,7 +1,7 @@
 // Draws the little surface pictures (concrete, wood, cloth ...) that painted() looks things up in: sixteen of them, once, on the graphics card.
 import * as T from './three.module.min.js';
 import { U, LOW } from './kit.js';
-const FRAG = /* glsl */`precision highp float; uniform float uR; varying vec2 vUv;
+const FRAG = /* glsl */ `precision highp float; uniform float uR; varying vec2 vUv;
 float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float vn(vec2 u,vec2 f){ f=min(f,vec2(floor(uR/3.))); vec2 p=u*f,i=floor(p),t=p-i; t=t*t*(3.-2.*t); vec2 a=mod(i,f),b=mod(i+1.,f); float s=f.x*1.7+f.y*3.1; return mix(mix(hs(a+s),hs(vec2(b.x,a.y)+s),t.x),mix(hs(vec2(a.x,b.y)+s),hs(b+s),t.x),t.y); }
 float vn(vec2 u,float f){ return vn(u,vec2(f)); }
@@ -28,9 +28,47 @@ vec3 S(int k,vec2 u){ u=fract(u);
 void main(){ vec2 px=vUv*4.*uR; ivec2 c=ivec2(floor(px/uR)); int k=c.x+c.y*4; vec2 u=(floor(mod(px,uR))+.5)/uR; float e=1./uR; vec3 a=S(k,u); float x=S(k,u+vec2(e,0.)).x-S(k,u-vec2(e,0.)).x,y=S(k,u+vec2(0.,e)).x-S(k,u-vec2(0.,e)).x; gl_FragColor=vec4(clamp(-vec2(x,y)*uR/512.*.9,-1.,1.)*.5+.5,clamp(a.yz,0.,1.)); }`;
 /** Fills U.surf. Safe to call once, before or after the modules. */
 export function drawSurfaces(renderer) {
-  const R = LOW ? 256 : 512, W = R * 4, rt = new T.WebGLRenderTarget(W, W, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }), sc = new T.Scene(), m = new T.ShaderMaterial({ uniforms: { uR: { value: R } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FRAG, depthTest: false, depthWrite: false }), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q);
-  const was = renderer.getRenderTarget(), buf = new Uint8Array(W * W * 4), out = new Uint8Array(buf.length); renderer.setRenderTarget(rt); renderer.render(sc, new T.Camera()); renderer.readRenderTargetPixels(rt, 0, 0, W, W, buf); renderer.setRenderTarget(was);
-  for (let k = 0; k < 16; k++) for (let y = 0; y < R; y++) { const s = (((k >> 2) * R + y) * W + (k & 3) * R) * 4; out.set(buf.subarray(s, s + R * 4), (k * R + y) * R * 4); }
-  const t = new T.DataArrayTexture(out, R, R, 16); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = LOW ? 2 : 8; t.unpackAlignment = 4; t.needsUpdate = true; t.onUpdate = () => { t.image.data = LOW ? null : t.image.data; t.onUpdate = null; };
-  U.surf.value = t; rt.dispose(); m.dispose(); q.geometry.dispose(); return t;
+  const R = LOW ? 256 : 512,
+    W = R * 4,
+    rt = new T.WebGLRenderTarget(W, W, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }),
+    sc = new T.Scene(),
+    m = new T.ShaderMaterial({
+      uniforms: { uR: { value: R } },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: FRAG,
+      depthTest: false,
+      depthWrite: false,
+    }),
+    q = new T.Mesh(new T.PlaneGeometry(2, 2), m);
+  q.frustumCulled = false;
+  sc.add(q);
+  const was = renderer.getRenderTarget(),
+    buf = new Uint8Array(W * W * 4),
+    out = new Uint8Array(buf.length);
+  renderer.setRenderTarget(rt);
+  renderer.render(sc, new T.Camera());
+  renderer.readRenderTargetPixels(rt, 0, 0, W, W, buf);
+  renderer.setRenderTarget(was);
+  for (let k = 0; k < 16; k++)
+    for (let y = 0; y < R; y++) {
+      const s = (((k >> 2) * R + y) * W + (k & 3) * R) * 4;
+      out.set(buf.subarray(s, s + R * 4), (k * R + y) * R * 4);
+    }
+  const t = new T.DataArrayTexture(out, R, R, 16);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.magFilter = T.LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = LOW ? 2 : 8;
+  t.unpackAlignment = 4;
+  t.needsUpdate = true;
+  t.onUpdate = () => {
+    t.image.data = LOW ? null : t.image.data;
+    t.onUpdate = null;
+  };
+  U.surf.value = t;
+  rt.dispose();
+  m.dispose();
+  q.geometry.dispose();
+  return t;
 }

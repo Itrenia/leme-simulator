@@ -1,179 +1,179 @@
 // The sun with two shadow maps in one: a fine one near the eye and a coarse one behind it. From three.js r188, examples/jsm/lights/SunLight.js and SunLightShadow.js,
 // shortened, plus `split`. MIT licence, Copyright (c) 2010-2026 three.js authors, https://github.com/mrdoob/three.js/blob/dev/LICENSE
-import { Frustum, Light, LightShadow, Matrix4, Object3D, OrthographicCamera, Vector3, Vector4, WebGPUCoordinateSystem } from './three.module.min.js';
+import {
+  Frustum,
+  Light,
+  LightShadow,
+  Matrix4,
+  Object3D,
+  OrthographicCamera,
+  Vector3,
+  Vector4,
+  WebGPUCoordinateSystem,
+} from './three.module.min.js';
 const _lightOrientationMatrix = /*@__PURE__*/ new Matrix4();
 const _viewToLightMatrix = /*@__PURE__*/ new Matrix4();
 const _lightDirection = /*@__PURE__*/ new Vector3();
 const _up = /*@__PURE__*/ new Vector3();
 const _center = /*@__PURE__*/ new Vector3();
-const _nearCorners = [
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3()
-];
-const _farCorners = [
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3()
-];
+const _nearCorners = [/*@__PURE__*/ new Vector3(), /*@__PURE__*/ new Vector3(), /*@__PURE__*/ new Vector3(), /*@__PURE__*/ new Vector3()];
+const _farCorners = [/*@__PURE__*/ new Vector3(), /*@__PURE__*/ new Vector3(), /*@__PURE__*/ new Vector3(), /*@__PURE__*/ new Vector3()];
 const _cascadeCorners = [
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3(),
-	/*@__PURE__*/ new Vector3()
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
+  /*@__PURE__*/ new Vector3(),
 ];
 const _cascadeCount = 2;
 const _cascadeFade = 0.1;
 class SunLightShadow extends LightShadow {
-		constructor() {
-		super( new OrthographicCamera( - 5, 5, 5, - 5, 0.5, 500 ) );
-				this.isSunLightShadow = true;
-		this.mapSize.set( 1024, 1024 );
-		this._cameras = [];
-		this._matrices = [];
-		this._frustums = [];
-		this._cascadeSplits = new Array( _cascadeCount + 1 ).fill( 0 );
-		this._cascadeData = [];
-		this._viewportCount = _cascadeCount;
-		this._frameExtents.set( 2, 1 );
-		for ( let i = 0; i < _cascadeCount; i ++ ) {
-			this._cameras.push( new OrthographicCamera() );
-			this._matrices.push( new Matrix4() );
-			this._frustums.push( new Frustum() );
-			this._cascadeData.push( new Vector4() );
-		}
-		while ( this._viewports.length < _cascadeCount ) this._viewports.push( new Vector4() );
-	}
-		getCamera( cascadeIndex = 0 ) {
-		return this._cameras[ cascadeIndex ];
-	}
-		getMatrix( cascadeIndex = 0 ) {
-		return this._matrices[ cascadeIndex ];
-	}
-		getFrustum( cascadeIndex = 0 ) {
-		return this._frustums[ cascadeIndex ];
-	}
-		updateMatrices( light, viewCamera ) {
-		if ( viewCamera === undefined ) return;
-		const insetX = Math.min( 0.25, ( Math.ceil( this.radius ) + 1 ) / this.mapSize.x );
-		const insetY = Math.min( 0.25, ( Math.ceil( this.radius ) + 1 ) / this.mapSize.y );
-		for ( let i = 0; i < _cascadeCount; i ++ ) {
-			this._viewports[ i ].set( i + insetX, insetY, 1 - 2 * insetX, 1 - 2 * insetY );
-		}
-		const resolutionX = this.mapSize.x * ( 1 - 2 * insetX );
-		const resolutionY = this.mapSize.y * ( 1 - 2 * insetY );
-		const resolution = Math.min( resolutionX, resolutionY );
-		const camera = this.camera;
-		const cameraNear = viewCamera.near;
-		const cameraFar = Math.max( cameraNear + 1e-6, Math.min( camera.far, viewCamera.far ) );
-		const splits = this._cascadeSplits;
-		splits[ 0 ] = cameraNear;
-		for ( let i = 1; i < _cascadeCount; i ++ ) {
-			const amount = i / _cascadeCount;
-			const uniform = cameraNear + ( cameraFar - cameraNear ) * amount;
-			const logarithmic = cameraNear > 0 ? cameraNear * Math.pow( cameraFar / cameraNear, amount ) : uniform;
-			splits[ i ] = this.split ?? ( uniform + logarithmic ) * 0.5; // split: where the fine map ends, in metres
-		}
-		splits[ _cascadeCount ] = cameraFar;
-		_lightDirection.setFromMatrixPosition( light.matrixWorld ).negate().normalize();
-		_up.set( 0, 1, 0 );
-		if ( Math.abs( _up.dot( _lightDirection ) ) > 0.99 ) _up.set( 0, 0, 1 );
-		_lightOrientationMatrix.lookAt( _center.set( 0, 0, 0 ), _lightDirection, _up );
-		_viewToLightMatrix.copy( _lightOrientationMatrix ).transpose().multiply( viewCamera.matrixWorld );
-		const zNear = viewCamera.reversedDepth ? 1 : ( viewCamera.coordinateSystem === WebGPUCoordinateSystem ? 0 : - 1 );
-		const inverseProjectionMatrix = viewCamera.projectionMatrixInverse;
-		let globalMaxZ = - Infinity;
-		for ( let i = 0; i < 4; i ++ ) {
-			const x = i === 0 || i === 1 ? 1 : - 1;
-			const y = i === 0 || i === 3 ? 1 : - 1;
-			const nearCorner = _nearCorners[ i ].set( x, y, zNear ).applyMatrix4( inverseProjectionMatrix );
-			const farCorner = _farCorners[ i ];
-			if ( viewCamera.isPerspectiveCamera === true ) {
-				farCorner.copy( nearCorner ).multiplyScalar( cameraFar / cameraNear );
-			} else {
-				farCorner.set( nearCorner.x, nearCorner.y, - cameraFar );
-			}
-			nearCorner.applyMatrix4( _viewToLightMatrix );
-			farCorner.applyMatrix4( _viewToLightMatrix );
-			globalMaxZ = Math.max( globalMaxZ, nearCorner.z, farCorner.z );
-		}
-		globalMaxZ += cameraFar;
-		const shadowNear = camera.near;
-		for ( let i = 0; i < _cascadeCount; i ++ ) {
-			const cascadeNear = i === 0 ? splits[ 0 ] : this._cascadeData[ i - 1 ].z;
-			const cascadeFar = splits[ i + 1 ];
-			const fadeStart = cascadeFar - _cascadeFade * ( cascadeFar - splits[ i ] );
-			this._cascadeData[ i ].set( i === 0 ? - 1e10 : cascadeNear, cascadeFar, fadeStart, 0 );
-			const nearAlpha = ( cascadeNear - cameraNear ) / ( cameraFar - cameraNear );
-			const farAlpha = ( cascadeFar - cameraNear ) / ( cameraFar - cameraNear );
-			_center.set( 0, 0, 0 );
-			for ( let j = 0; j < 4; j ++ ) {
-				_cascadeCorners[ j * 2 ].lerpVectors( _nearCorners[ j ], _farCorners[ j ], nearAlpha );
-				_cascadeCorners[ j * 2 + 1 ].lerpVectors( _nearCorners[ j ], _farCorners[ j ], farAlpha );
-				_center.add( _cascadeCorners[ j * 2 ] ).add( _cascadeCorners[ j * 2 + 1 ] );
-			}
-			_center.multiplyScalar( 1 / 8 );
-			let radiusSq = 0;
-			let minZ = Infinity;
-			for ( let j = 0; j < 8; j ++ ) {
-				radiusSq = Math.max( radiusSq, _cascadeCorners[ j ].distanceToSquared( _center ) );
-				minZ = Math.min( minZ, _cascadeCorners[ j ].z );
-			}
-			let radius = Math.sqrt( radiusSq );
-			if ( resolution > 1 ) {
-				radius /= 1 - 1 / resolution;
-				const texelSizeX = 2 * radius / resolutionX;
-				const texelSizeY = 2 * radius / resolutionY;
-				_center.x = Math.round( _center.x / texelSizeX ) * texelSizeX;
-				_center.y = Math.round( _center.y / texelSizeY ) * texelSizeY;
-			}
-			_center.z = globalMaxZ + shadowNear;
-			_center.applyMatrix4( _lightOrientationMatrix );
-			const cascadeCamera = this._cameras[ i ];
-			cascadeCamera.position.copy( _center );
-			cascadeCamera.quaternion.setFromRotationMatrix( _lightOrientationMatrix );
-			cascadeCamera.left = - radius;
-			cascadeCamera.right = radius;
-			cascadeCamera.top = radius;
-			cascadeCamera.bottom = - radius;
-			cascadeCamera.near = shadowNear;
-			cascadeCamera.far = globalMaxZ - minZ + 2 * shadowNear;
-			cascadeCamera.coordinateSystem = camera.coordinateSystem;
-			cascadeCamera._reversedDepth = camera.reversedDepth;
-			cascadeCamera.updateProjectionMatrix();
-			cascadeCamera.updateMatrixWorld();
-			this._updateMatrix( cascadeCamera, this._matrices[ i ], this._frustums[ i ], this._viewports[ i ] );
-		}
-	}
+  constructor() {
+    super(new OrthographicCamera(-5, 5, 5, -5, 0.5, 500));
+    this.isSunLightShadow = true;
+    this.mapSize.set(1024, 1024);
+    this._cameras = [];
+    this._matrices = [];
+    this._frustums = [];
+    this._cascadeSplits = new Array(_cascadeCount + 1).fill(0);
+    this._cascadeData = [];
+    this._viewportCount = _cascadeCount;
+    this._frameExtents.set(2, 1);
+    for (let i = 0; i < _cascadeCount; i++) {
+      this._cameras.push(new OrthographicCamera());
+      this._matrices.push(new Matrix4());
+      this._frustums.push(new Frustum());
+      this._cascadeData.push(new Vector4());
+    }
+    while (this._viewports.length < _cascadeCount) this._viewports.push(new Vector4());
+  }
+  getCamera(cascadeIndex = 0) {
+    return this._cameras[cascadeIndex];
+  }
+  getMatrix(cascadeIndex = 0) {
+    return this._matrices[cascadeIndex];
+  }
+  getFrustum(cascadeIndex = 0) {
+    return this._frustums[cascadeIndex];
+  }
+  updateMatrices(light, viewCamera) {
+    if (viewCamera === undefined) return;
+    const insetX = Math.min(0.25, (Math.ceil(this.radius) + 1) / this.mapSize.x);
+    const insetY = Math.min(0.25, (Math.ceil(this.radius) + 1) / this.mapSize.y);
+    for (let i = 0; i < _cascadeCount; i++) {
+      this._viewports[i].set(i + insetX, insetY, 1 - 2 * insetX, 1 - 2 * insetY);
+    }
+    const resolutionX = this.mapSize.x * (1 - 2 * insetX);
+    const resolutionY = this.mapSize.y * (1 - 2 * insetY);
+    const resolution = Math.min(resolutionX, resolutionY);
+    const camera = this.camera;
+    const cameraNear = viewCamera.near;
+    const cameraFar = Math.max(cameraNear + 1e-6, Math.min(camera.far, viewCamera.far));
+    const splits = this._cascadeSplits;
+    splits[0] = cameraNear;
+    for (let i = 1; i < _cascadeCount; i++) {
+      const amount = i / _cascadeCount;
+      const uniform = cameraNear + (cameraFar - cameraNear) * amount;
+      const logarithmic = cameraNear > 0 ? cameraNear * Math.pow(cameraFar / cameraNear, amount) : uniform;
+      splits[i] = this.split ?? (uniform + logarithmic) * 0.5; // split: where the fine map ends, in metres
+    }
+    splits[_cascadeCount] = cameraFar;
+    _lightDirection.setFromMatrixPosition(light.matrixWorld).negate().normalize();
+    _up.set(0, 1, 0);
+    if (Math.abs(_up.dot(_lightDirection)) > 0.99) _up.set(0, 0, 1);
+    _lightOrientationMatrix.lookAt(_center.set(0, 0, 0), _lightDirection, _up);
+    _viewToLightMatrix.copy(_lightOrientationMatrix).transpose().multiply(viewCamera.matrixWorld);
+    const zNear = viewCamera.reversedDepth ? 1 : viewCamera.coordinateSystem === WebGPUCoordinateSystem ? 0 : -1;
+    const inverseProjectionMatrix = viewCamera.projectionMatrixInverse;
+    let globalMaxZ = -Infinity;
+    for (let i = 0; i < 4; i++) {
+      const x = i === 0 || i === 1 ? 1 : -1;
+      const y = i === 0 || i === 3 ? 1 : -1;
+      const nearCorner = _nearCorners[i].set(x, y, zNear).applyMatrix4(inverseProjectionMatrix);
+      const farCorner = _farCorners[i];
+      if (viewCamera.isPerspectiveCamera === true) {
+        farCorner.copy(nearCorner).multiplyScalar(cameraFar / cameraNear);
+      } else {
+        farCorner.set(nearCorner.x, nearCorner.y, -cameraFar);
+      }
+      nearCorner.applyMatrix4(_viewToLightMatrix);
+      farCorner.applyMatrix4(_viewToLightMatrix);
+      globalMaxZ = Math.max(globalMaxZ, nearCorner.z, farCorner.z);
+    }
+    globalMaxZ += cameraFar;
+    const shadowNear = camera.near;
+    for (let i = 0; i < _cascadeCount; i++) {
+      const cascadeNear = i === 0 ? splits[0] : this._cascadeData[i - 1].z;
+      const cascadeFar = splits[i + 1];
+      const fadeStart = cascadeFar - _cascadeFade * (cascadeFar - splits[i]);
+      this._cascadeData[i].set(i === 0 ? -1e10 : cascadeNear, cascadeFar, fadeStart, 0);
+      const nearAlpha = (cascadeNear - cameraNear) / (cameraFar - cameraNear);
+      const farAlpha = (cascadeFar - cameraNear) / (cameraFar - cameraNear);
+      _center.set(0, 0, 0);
+      for (let j = 0; j < 4; j++) {
+        _cascadeCorners[j * 2].lerpVectors(_nearCorners[j], _farCorners[j], nearAlpha);
+        _cascadeCorners[j * 2 + 1].lerpVectors(_nearCorners[j], _farCorners[j], farAlpha);
+        _center.add(_cascadeCorners[j * 2]).add(_cascadeCorners[j * 2 + 1]);
+      }
+      _center.multiplyScalar(1 / 8);
+      let radiusSq = 0;
+      let minZ = Infinity;
+      for (let j = 0; j < 8; j++) {
+        radiusSq = Math.max(radiusSq, _cascadeCorners[j].distanceToSquared(_center));
+        minZ = Math.min(minZ, _cascadeCorners[j].z);
+      }
+      let radius = Math.sqrt(radiusSq);
+      if (resolution > 1) {
+        radius /= 1 - 1 / resolution;
+        const texelSizeX = (2 * radius) / resolutionX;
+        const texelSizeY = (2 * radius) / resolutionY;
+        _center.x = Math.round(_center.x / texelSizeX) * texelSizeX;
+        _center.y = Math.round(_center.y / texelSizeY) * texelSizeY;
+      }
+      _center.z = globalMaxZ + shadowNear;
+      _center.applyMatrix4(_lightOrientationMatrix);
+      const cascadeCamera = this._cameras[i];
+      cascadeCamera.position.copy(_center);
+      cascadeCamera.quaternion.setFromRotationMatrix(_lightOrientationMatrix);
+      cascadeCamera.left = -radius;
+      cascadeCamera.right = radius;
+      cascadeCamera.top = radius;
+      cascadeCamera.bottom = -radius;
+      cascadeCamera.near = shadowNear;
+      cascadeCamera.far = globalMaxZ - minZ + 2 * shadowNear;
+      cascadeCamera.coordinateSystem = camera.coordinateSystem;
+      cascadeCamera._reversedDepth = camera.reversedDepth;
+      cascadeCamera.updateProjectionMatrix();
+      cascadeCamera.updateMatrixWorld();
+      this._updateMatrix(cascadeCamera, this._matrices[i], this._frustums[i], this._viewports[i]);
+    }
+  }
 }
 class SunLight extends Light {
-		constructor( color, intensity ) {
-		super( color, intensity );
-				this.isSunLight = true;
-		this.type = 'SunLight';
-		this.position.copy( Object3D.DEFAULT_UP );
-		this.updateMatrix();
-				this.shadow = new SunLightShadow();
-	}
-	dispose() {
-		super.dispose();
-		this.shadow.dispose();
-	}
-	copy( source, recursive ) {
-		super.copy( source, recursive );
-		this.shadow = source.shadow.clone();
-		return this;
-	}
-	toJSON( meta ) {
-		const data = super.toJSON( meta );
-		data.object.shadow = this.shadow.toJSON();
-		return data;
-	}
+  constructor(color, intensity) {
+    super(color, intensity);
+    this.isSunLight = true;
+    this.type = 'SunLight';
+    this.position.copy(Object3D.DEFAULT_UP);
+    this.updateMatrix();
+    this.shadow = new SunLightShadow();
+  }
+  dispose() {
+    super.dispose();
+    this.shadow.dispose();
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    this.shadow = source.shadow.clone();
+    return this;
+  }
+  toJSON(meta) {
+    const data = super.toJSON(meta);
+    data.object.shadow = this.shadow.toJSON();
+    return data;
+  }
 }
 export { SunLight };

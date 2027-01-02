@@ -35,18 +35,127 @@ void main(){ vec3 c=textureLod(tCol,vUv,0.).rgb; if(odd(c)){ vec3 s=vec3(0.);flo
 #include <colorspace_fragment>
   gl_FragColor.rgb+=(dots(gl_FragCoord.xy+7.)-.5)/255.; }`;
 export function createPost(r) {
-  const opt = { depthBuffer: false, type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter }, near = { ...opt, format: T.RGFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter };
-  const depth = new T.DepthTexture(4, 4, T.UnsignedIntType), main = new T.WebGLRenderTarget(4, 4, { type: T.UnsignedInt101111Type, format: T.RGBFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, samples: 4, depthTexture: depth }), a0 = new T.WebGLRenderTarget(2, 2, near), a1 = new T.WebGLRenderTarget(2, 2, near), dn = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(2, 2, opt)), up = Array.from({ length: 4 }, () => new T.WebGLRenderTarget(2, 2, opt));
-  const lens = { value: new T.Vector4() }, tDepth = { value: depth }, half = { value: new T.Vector2() }, px = { value: new T.Vector2() }, mat = (f, u, defines = {}) => new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: f, uniforms: u, defines, depthTest: false, depthWrite: false });
-  const shade = mat(SHADE, { tDepth, uLens: lens, uPx: px }, { TAPS: 14 }), soft = mat(SOFT, { tIn: { value: null }, uDir: { value: new T.Vector2() } }), shrink = mat(SHRINK, { tIn: { value: null }, uPx: { value: new T.Vector2() }, uCut: { value: 0 } }), grow = mat(GROW, { tIn: { value: null }, tAdd: { value: null }, uPx: { value: new T.Vector2() } }), last = mat(LAST, { tDepth, uLens: lens, tCol: { value: main.texture }, tGlow: { value: up[0].texture }, tAo: { value: a0.texture }, uHalf: half, uGlow: { value: 0 }, uShade: { value: 1 } });
-  const sc = new T.Scene(), tri = new T.Mesh(new T.BufferGeometry(), last), eye = new T.Camera(); tri.geometry.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.geometry.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); tri.frustumCulled = false; sc.add(tri);
-  const pass = (m, to) => { tri.material = m; r.setRenderTarget(to); r.render(sc, eye); }; let W = 0, H = 0;
-  const me = { lite: 0, main,
-    size(w, h) { w = Math.max(2, Math.floor(w)); h = Math.max(2, Math.floor(h)); if (w === W && h === H) return; W = w; H = h; main.setSize(w, h); const a = Math.ceil(w / 2), b = Math.ceil(h / 2); a0.setSize(a, b); a1.setSize(a, b); dn.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); up.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); half.value.set(1 / a, 1 / b); px.value.set(1 / w, 1 / h); },
+  const opt = { depthBuffer: false, type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter },
+    near = { ...opt, format: T.RGFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter };
+  const depth = new T.DepthTexture(4, 4, T.UnsignedIntType),
+    main = new T.WebGLRenderTarget(4, 4, {
+      type: T.UnsignedInt101111Type,
+      format: T.RGBFormat,
+      minFilter: T.LinearFilter,
+      magFilter: T.LinearFilter,
+      samples: 4,
+      depthTexture: depth,
+    }),
+    a0 = new T.WebGLRenderTarget(2, 2, near),
+    a1 = new T.WebGLRenderTarget(2, 2, near),
+    dn = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(2, 2, opt)),
+    up = Array.from({ length: 4 }, () => new T.WebGLRenderTarget(2, 2, opt));
+  const lens = { value: new T.Vector4() },
+    tDepth = { value: depth },
+    half = { value: new T.Vector2() },
+    px = { value: new T.Vector2() },
+    mat = (f, u, defines = {}) =>
+      new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: f, uniforms: u, defines, depthTest: false, depthWrite: false });
+  const shade = mat(SHADE, { tDepth, uLens: lens, uPx: px }, { TAPS: 14 }),
+    soft = mat(SOFT, { tIn: { value: null }, uDir: { value: new T.Vector2() } }),
+    shrink = mat(SHRINK, { tIn: { value: null }, uPx: { value: new T.Vector2() }, uCut: { value: 0 } }),
+    grow = mat(GROW, { tIn: { value: null }, tAdd: { value: null }, uPx: { value: new T.Vector2() } }),
+    last = mat(LAST, {
+      tDepth,
+      uLens: lens,
+      tCol: { value: main.texture },
+      tGlow: { value: up[0].texture },
+      tAo: { value: a0.texture },
+      uHalf: half,
+      uGlow: { value: 0 },
+      uShade: { value: 1 },
+    });
+  const sc = new T.Scene(),
+    tri = new T.Mesh(new T.BufferGeometry(), last),
+    eye = new T.Camera();
+  tri.geometry.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  tri.geometry.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  tri.frustumCulled = false;
+  sc.add(tri);
+  const pass = (m, to) => {
+    tri.material = m;
+    r.setRenderTarget(to);
+    r.render(sc, eye);
+  };
+  let W = 0,
+    H = 0;
+  const me = {
+    lite: 0,
+    main,
+    size(w, h) {
+      w = Math.max(2, Math.floor(w));
+      h = Math.max(2, Math.floor(h));
+      if (w === W && h === H) return;
+      W = w;
+      H = h;
+      main.setSize(w, h);
+      const a = Math.ceil(w / 2),
+        b = Math.ceil(h / 2);
+      a0.setSize(a, b);
+      a1.setSize(a, b);
+      dn.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
+      up.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
+      half.value.set(1 / a, 1 / b);
+      px.value.set(1 / w, 1 / h);
+    },
     /** lite: 0 everything, 1 fewer samples, 2 no shade and no glow. first: a scene of depth only, drawn before the real one. */
-    render(scene, camera, { glow = 0, shade: k = 1, first = null } = {}) { const auto = r.shadowMap.autoUpdate; r.setRenderTarget(main); if (first) { r.render(first, camera); r.autoClear = false; } try { r.render(scene, camera); } finally { r.autoClear = true; } r.shadowMap.autoUpdate = false; const t = Math.tan((camera.fov * Math.PI) / 360); lens.value.set(t * camera.aspect, t, camera.near, camera.far); if (me.lite > 1) k = glow = 0;
-      if (k > 0) { const n = me.lite ? 8 : 14; if (shade.defines.TAPS !== n) { shade.defines.TAPS = n; shade.needsUpdate = true; } pass(shade, a0); soft.uniforms.tIn.value = a0.texture; soft.uniforms.uDir.value.set(half.value.x, 0); pass(soft, a1); soft.uniforms.tIn.value = a1.texture; soft.uniforms.uDir.value.set(0, half.value.y); pass(soft, a0); }
-      if (glow > 0.01) { let src = main; dn.forEach((d, i) => { shrink.uniforms.tIn.value = src.texture; shrink.uniforms.uPx.value.set(1 / src.width, 1 / src.height); shrink.uniforms.uCut.value = i ? 0 : 0.75; pass(shrink, d); src = d; }); for (let i = 3; i >= 0; i--) { grow.uniforms.tIn.value = src.texture; grow.uniforms.tAdd.value = dn[i].texture; grow.uniforms.uPx.value.set(1 / src.width, 1 / src.height); pass(grow, up[i]); src = up[i]; } }
-      last.uniforms.uGlow.value = glow > 0.01 ? glow : 0; last.uniforms.uShade.value = k; pass(last, null); r.shadowMap.autoUpdate = auto; } };
+    render(scene, camera, { glow = 0, shade: k = 1, first = null } = {}) {
+      const auto = r.shadowMap.autoUpdate;
+      r.setRenderTarget(main);
+      if (first) {
+        r.render(first, camera);
+        r.autoClear = false;
+      }
+      try {
+        r.render(scene, camera);
+      } finally {
+        r.autoClear = true;
+      }
+      r.shadowMap.autoUpdate = false;
+      const t = Math.tan((camera.fov * Math.PI) / 360);
+      lens.value.set(t * camera.aspect, t, camera.near, camera.far);
+      if (me.lite > 1) k = glow = 0;
+      if (k > 0) {
+        const n = me.lite ? 8 : 14;
+        if (shade.defines.TAPS !== n) {
+          shade.defines.TAPS = n;
+          shade.needsUpdate = true;
+        }
+        pass(shade, a0);
+        soft.uniforms.tIn.value = a0.texture;
+        soft.uniforms.uDir.value.set(half.value.x, 0);
+        pass(soft, a1);
+        soft.uniforms.tIn.value = a1.texture;
+        soft.uniforms.uDir.value.set(0, half.value.y);
+        pass(soft, a0);
+      }
+      if (glow > 0.01) {
+        let src = main;
+        dn.forEach((d, i) => {
+          shrink.uniforms.tIn.value = src.texture;
+          shrink.uniforms.uPx.value.set(1 / src.width, 1 / src.height);
+          shrink.uniforms.uCut.value = i ? 0 : 0.75;
+          pass(shrink, d);
+          src = d;
+        });
+        for (let i = 3; i >= 0; i--) {
+          grow.uniforms.tIn.value = src.texture;
+          grow.uniforms.tAdd.value = dn[i].texture;
+          grow.uniforms.uPx.value.set(1 / src.width, 1 / src.height);
+          pass(grow, up[i]);
+          src = up[i];
+        }
+      }
+      last.uniforms.uGlow.value = glow > 0.01 ? glow : 0;
+      last.uniforms.uShade.value = k;
+      pass(last, null);
+      r.shadowMap.autoUpdate = auto;
+    },
+  };
   return me;
 }
