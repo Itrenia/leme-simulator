@@ -79,6 +79,7 @@ const jobs = [
     '--quiet',
     ...files.map((f) => 'game/' + f),
   ]).then(([c, s]) => c && fails.push('names and mistakes:\n' + s.trim())),
+  run(process.execPath, ['tools/names.mjs', '--check']).then(([c, s]) => c && fails.push('shared names (docs/NAMES.md):\n' + s.trim())),
   run(process.execPath, ['tools/index.mjs', '--check']).then(([c, s]) => c && fails.push(s.trim())),
   run(process.execPath, ['tools/node_modules/prettier/bin/prettier.cjs', '--check', ...files.map((f) => 'game/' + f)]).then(
     ([c, s]) =>
