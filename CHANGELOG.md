@@ -30,6 +30,7 @@ Every change to the game adds a line under its date, in the same commit.
 
 ### A faster start
 - The title screen comes up about two seconds sooner on a computer and about one second sooner on a phone. The graphics card now gets its work while the campus is still being drawn, not after.
+- Less stutter in the first seconds after the start, and when you walk into a room for the first time. A room that is still being built now shows up when it is complete, not piece by piece.
 
 ## 31 Dec 2026
 
