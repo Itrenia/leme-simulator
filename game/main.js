@@ -1,20 +1,21 @@
 // Leme Simulator: a week in the life of an architecture student. The day, the tasks, walking, camera, screen.
-import { BACKPAT } from './anim_backpat.js';
-import { PUSH, PUNCH } from './anim_brawl.js';
-import { limp } from './ragdoll.js';
-import * as T from './three.module.min.js';
-import { U, Build, painted, clamp, canvas as tex, TIER, LOW, POTATO, detail } from './kit.js';
-import { createGfx, makeSun } from './gfx.js';
-import * as PLAN from './plan.js';
-import { createCtx } from './core.js';
-import { createSky } from './sky.js';
-import { doomscroll } from './reels.js';
-import * as PEOPLE from './people.js';
+import { PLACE as PLACE_PARTS } from './index.js';
+import { BACKPAT } from './body/anim_backpat.js';
+import { PUSH, PUNCH } from './body/anim_brawl.js';
+import { limp } from './body/ragdoll.js';
+import * as T from './engine/three.module.min.js';
+import { U, Build, painted, clamp, canvas as tex, TIER, LOW, POTATO, detail } from './engine/kit.js';
+import { createGfx, makeSun } from './render/gfx.js';
+import * as PLAN from './engine/plan.js';
+import { createCtx } from './engine/core.js';
+import { createSky } from './render/sky.js';
+import { doomscroll } from './games/reels.js';
+import * as PEOPLE from './body/people.js';
 const { person, cat, paperModel } = PEOPLE;
-import * as mg from './games.js';
-import * as ui from './ui.js';
-import { DANCES, danceOf } from './dances.js';
-import { DRILL, create as makeDrill } from './workout_play.js';
+import * as mg from './games/games.js';
+import * as ui from './engine/ui.js';
+import { DANCES, danceOf } from './body/dances.js';
+import { DRILL, create as makeDrill } from './body/workout_play.js';
 const $ = (s) => document.querySelector(s),
   V = (x, y, z) => new T.Vector3(x, y, z),
   damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)),
@@ -129,63 +130,22 @@ ctx.night = 0;
 ctx.U = U;
 let hands = null;
 try {
-  hands = (await import('./hands.js')).attach(ctx);
+  hands = (await import('./engine/hands.js')).attach(ctx);
 } catch (e) {
   console.error('hands:', e.stack ?? e);
 } // things one can take hold of: docs/HANDS.md
 let next = null;
 try {
-  next = (await import('./next_move.js')).attach(ctx);
+  next = (await import('./body/next_move.js')).attach(ctx);
 } catch (e) {
   console.error('next_move:', e.stack ?? e);
 } // crouch and sprint
-const MODULES = [
-    'ground',
-    'academic',
-    'centre',
-    'hostel',
-    'sports',
-    'landscape',
-    'city',
-    'bikes',
-    'studio',
-    'fablab',
-    'library',
-    'classrooms',
-    'canteen',
-    'hostelroom',
-    'dress',
-    'life',
-    'stef',
-    'dhs',
-  ],
+const QL = new URLSearchParams(location.search);
+/* ?only=studio,academic loads just those */ const only = QL.get('need') === 'playground' ? 'playground' : QL.get('only'),
+  PART = Object.fromEntries(PLACE_PARTS.map((p) => [p.id, p])),
+  MODULES = only ? only.split(',') : PLACE_PARTS.map((p) => p.id),
   broken = [];
-{
-  const only =
-    new URLSearchParams(location.search).get('need') === 'playground' ? 'playground' : new URLSearchParams(location.search).get('only');
-  if (only) MODULES.splice(0, 99, ...only.split(','));
-}
-/* ?only=studio,academic loads just those */ ctx.ui = ui;
-const WHERE = {
-  ground: 'the ground and the paths',
-  academic: 'buildings 1, 2, 3 and 5',
-  centre: 'the Campus Centre',
-  hostel: 'the hostels',
-  sports: 'the sports centre',
-  landscape: 'the rain trees',
-  bikes: 'the bicycle racks',
-  city: 'Changi, all around',
-  studio: 'Studio 3',
-  fablab: 'the Fab Lab',
-  library: 'the library',
-  classrooms: 'the lecture theatre',
-  canteen: 'the canteen',
-  hostelroom: 'your room',
-  dress: 'the small things outside',
-  life: 'everybody else',
-  stef: 'Stef',
-  dhs: 'the way to Dunman High',
-};
+ctx.ui = ui;
 ctx.startAt = S.at;
 // Built in two goes: what the title picture and the first morning need, then the other rooms while the title stands or one is already walking. ctx.breath() inside a module lets a frame through.
 const GUESS = {
@@ -201,16 +161,13 @@ const GUESS = {
   lunch: [-81.8, 5, -40, 'canteen'],
   sleep: [106.9, 18.6, -101.9, 'hostelroom'],
 }; // where things will be, until their room is there
-const WEIGHT = { ground: 3, academic: 5, centre: 6, landscape: 9, fablab: 6, hostelroom: 4, canteen: 3 },
-  OUT = ['ground', 'academic', 'hostel', 'hostelroom', 'landscape', 'centre', 'sports', 'city', 'bikes'],
-  QL = new URLSearchParams(location.search),
-  nearS = S.at
+const nearS = S.at
     ? Object.values(GUESS).find((g) => Math.abs(g[1] - S.at[1]) < 2 && Math.hypot(g[0] - S.at[0], g[2] - S.at[2]) < 60)?.[3]
     : null,
   FIRST =
-    (QL.has('need') && !QL.has('staged')) || QL.has('only') || (S.at && S.at[1] > 1 && S.at[0] < 900 && !nearS)
+    (QL.has('need') && !QL.has('staged')) || only || (S.at && S.at[1] > 1 && S.at[0] < 900 && !nearS)
       ? MODULES
-      : MODULES.filter((m) => OUT.includes(m) || m === nearS || (m === 'dhs' && S.at?.[0] > 900)),
+      : MODULES.filter((m) => PART[m]?.first || m === nearS || (m === 'dhs' && S.at?.[0] > 900)),
   LATER = MODULES.filter((m) => !FIRST.includes(m));
 let sliceT = performance.now(),
   built = !LATER.length;
@@ -346,14 +303,15 @@ const ready = async (H) => {
   for (const m of M) while (!ok(m) && performance.now() - t < 12000) await new Promise((r) => setTimeout(r, 40));
 };
 async function make(m) {
+  const file = PART[m]?.file ?? `places/campus/${m}.js`;
   Build.turn++;
   Build.busy = true;
   try {
-    const mod = await import(`./${m}.js`).catch(() => import(`./${m}.js?again=1`));
+    const mod = await import('./' + file).catch(() => import(`./${file}?again=1`));
     await nextFrame();
     sliceT = performance.now();
     const t0 = sliceT;
-    detail.k = { city: 0.45, landscape: 0.8, academic: 0.8, hostel: 0.6, sports: 0.8 }[m] ?? 1;
+    detail.k = PART[m]?.detail ?? 1;
     await mod.default(ctx, { T, PLAN });
     ctx.took = { ...ctx.took, [m]: Math.round(performance.now() - t0) };
   } catch (e) {
@@ -374,10 +332,10 @@ let env = null,
 // Behind the loading screen the graphics card has nothing to do, so each part's shaders go to it as soon as the part stands, and it works on them while the next part is built. For that the light must be as on the title picture already.
 light(17.6);
 {
-  const all = FIRST.reduce((q, m) => q + (WEIGHT[m] ?? 2), 2);
+  const all = FIRST.reduce((q, m) => q + (PART[m]?.weight ?? 2), 2);
   let done = 0;
   for (const m of FIRST) {
-    ui.loading(done / all, `Drawing ${WHERE[m] ?? m}`);
+    ui.loading(done / all, `Drawing ${PART[m]?.title ?? m}`);
     const H = (held = new Set());
     try {
       await make(m);
@@ -385,7 +343,7 @@ light(17.6);
       held = null;
     }
     shade(heldNow(H), true);
-    done += WEIGHT[m] ?? 2;
+    done += PART[m]?.weight ?? 2;
     ui.loading(done / all);
   }
 }
@@ -2459,7 +2417,7 @@ async function menu() {
   }
 }
 const moveWeek = async () => {
-  const m = await import('./feat_save.js');
+  const m = await import('./features/feat_save.js');
   await m.sheet({
     ui,
     board,
@@ -3645,7 +3603,7 @@ hands?.start({
 });
 try {
   feat = await (
-    await import('./feat.js')
+    await import('./features/feat.js')
   ).attach(
     (ctx.env = {
       get S() {

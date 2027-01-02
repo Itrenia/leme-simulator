@@ -236,7 +236,7 @@ export async function boot({ query = '?tier=medium', store, dice = 1, wait = tru
         domElement: o.canvas,
         shadowMap: {},
         debug: {},
-        info: { render: { calls: 0, triangles: 0 }, memory: {}, programs: [] },
+        info: { render: { calls: 0, triangles: 0 }, memory: {}, programs: [], reset: noop },
         properties: { get: () => ({}) },
         capabilities: { getMaxAnisotropy: () => 1, maxTextureSize: 4096, isWebGL2: true },
         extensions: { has: () => false, get: () => null },
