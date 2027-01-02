@@ -41,7 +41,6 @@ function walk(dt) {
     top =
       (M.next?.speed(runs, m, dt, M.S, P, stick) ?? (runs ? 6.6 : 3.4)) *
       (FALL.stun > 0 ? 0 : FALL.limp > 0 ? 0.55 : 1) *
-      (M.S.energy < 15 ? 0.6 : 1) *
       (M.hands?.slow ?? 1);
   let want = 0;
   if (m > 0.12) {
@@ -63,7 +62,7 @@ function walk(dt) {
         d = Math.hypot(dx, dz);
       if (d < 0.6 && P.v > 4.6 && !f.o.kid && !(f.rt > 0) && f.o.pose !== 'sleep') {
         const hard = P.v > 6 && !f.p.sit,
-          fast = P.v;
+          fast = Math.min(P.v, 13);
         if (hard) f.push = [Math.sin(P.h) * fast * 0.7, 1.8, Math.cos(P.h) * fast * 0.7];
         react(
           f,
@@ -150,7 +149,7 @@ function walk(dt) {
   const real = Math.hypot(P.x - ox, P.z - oz) / dt;
   M.leme.g.position.set(P.x, P.y + 0.03, P.z);
   M.leme.g.rotation.y = P.h + (M.leme.spin ?? 0);
-  M.leme.step(dt, Math.min(P.v, real + 0.3));
+  M.leme.step(dt, Math.min(P.v, real + 0.3, 13)); // no faster than legs can look
   limped();
   if (!M.leme.limp) M.hands?.figure(M.leme, dt);
   M.feat?.figure(M.leme, dt);
@@ -163,7 +162,7 @@ function walk(dt) {
     if (!M.next?.quiet) sfx('step');
   }
   M.S.min += dt * 1.25;
-  M.S.energy = clamp(M.S.energy - dt * (ctx.outfit?.night?.() ?? 1) * (0.055 + (runs && m > 0.1 ? 0.1 : 0)), 0, 100);
+  M.S.energy = clamp(M.S.energy - dt * (ctx.outfit?.night?.() ?? 1) * 0.055, 0, 100);
   if (M.S.sanity <= 3) {
     M.S.sanity = 25;
     fade(() => pass(60, false));

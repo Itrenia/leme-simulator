@@ -9,6 +9,7 @@ Every change to the game adds a line under its date, in the same commit.
 ### New
 - Make Leme your own: hair, hair colour, skin, glasses and build, and a seventh outfit that you put together yourself. In the wardrobe, or "Change your Leme" in the menu. What you pick shows at once, and "Surprise me" picks for you.
 - Make the room your own: walls, bed cover, curtains, rug, picture, plants, ceiling light and string lights. Half of the room is free now: a sofa, a model table, games, a gym, a guest bed, or nothing. In the room, or "Change your room" in the menu.
+- Run as long as you like: no more running out of breath, and being tired no longer slows you down. Tap Shift three times for ultra speed. On a phone: push the stick all the way out, and out again.
 - Leme lives alone now. The roommate moved out, with his messages and his favours. The guitar stayed.
 
 ### For whoever builds it
