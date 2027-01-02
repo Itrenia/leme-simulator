@@ -1,6 +1,6 @@
 // Shared tools: the geometry builder, painted materials, signs, canvas textures. One line per helper in docs/KIT.md.
 import * as T from './three.module.min.js';
-export const U = { sun: { value: new T.Vector3(0.4, 0.8, 0.3) }, day: { value: 1 }, dusk: { value: 0 }, time: { value: 0 }, wet: { value: 0 }, surf: { value: null }, inside: { value: 0 } };
+export const U = { sun: { value: new T.Vector3(0.4, 0.8, 0.3) }, day: { value: 1 }, dusk: { value: 0 }, time: { value: 0 }, wet: { value: 0 }, surf: { value: null }, inside: { value: 0 }, folk: { value: 0 } }; // folk: how much people glow in their own colour, as rooms do at night (gfx.js sets it)
 { const t = new T.DataArrayTexture(new Uint8Array(64).fill(128), 1, 1, 16); t.needsUpdate = true; U.surf.value = t; } // grey until gfx_surf.js has drawn the real ones
 let seed = 7; export const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 export const R = (a, b) => a + rnd() * (b - a), M = new T.Matrix4(), Q = new T.Quaternion(), V = (x, y, z) => new T.Vector3(x, y, z);
@@ -8,13 +8,16 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)); const PI = Math.P
 
 // ---- how good it may look. Known before any module builds. ?tier=high|medium|low overrides
 const QS = new URLSearchParams(globalThis.location?.search ?? '');
-function weakGpu() { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return 'low'; const e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; g.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|basic render|software/i.test(n) ? 'low' : /intel(?!.*(arc|iris))|mali|adreno|powervr/i.test(n) ? 'medium' : 'high'; } catch { return 'medium'; } }
+function weakGpu() { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return 'low'; const e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; g.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|basic render|software/i.test(n) ? 'potato' /* no graphics card at all: every pixel is worked out by the processor */ : /intel(?!.*(arc|iris))|mali|adreno|powervr/i.test(n) ? 'medium' : 'high'; } catch { return 'medium'; } }
 export const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 const WISH = (() => { try { return JSON.parse(localStorage.getItem('leme-settings'))?.gfx; } catch { return null; } })(), OK = (t) => ['high', 'medium', 'low'].includes(t);
 /** 'high' | 'medium' (same shapes, no post effects) | 'low' (phones). From ?tier=, else the player's choice in the menu, else the machine. */
-export const TIER = OK(QS.get('tier')) ? QS.get('tier') : TOUCH ? (WISH === 'high' ? 'medium' : 'low') : OK(WISH) ? WISH : (globalThis.navigator?.hardwareConcurrency || 8) < 5 ? 'low' : globalThis.document ? weakGpu() : 'high';
+const PICK = QS.get('tier') === 'potato' || (!OK(QS.get('tier')) && WISH === 'potato') ? 'potato' : OK(QS.get('tier')) ? QS.get('tier') : TOUCH ? (WISH === 'high' ? 'medium' : 'low') : OK(WISH) ? WISH : (globalThis.navigator?.hardwareConcurrency || 8) < 5 ? 'low' : globalThis.document ? weakGpu() : 'high';
+export const TIER = PICK === 'potato' ? 'low' : PICK;
+/** The plainest picture there is, for machines that can hardly draw: everything of 'low', and on top simple light on every surface (no gloss), two lamps, no shadow map, no smoothed edges, fewer pixels. ?tier=potato, or "Lowest" in the menu, or no graphics card. */
+export const POTATO = PICK === 'potato';
 /** The player asked for the plainest picture: one pixel per point. */
-export const SAVE = WISH === 'low';
+export const SAVE = WISH === 'low' || POTATO;
 export const LOW = TIER === 'low';
 /** main.js sets k below 1 for modules that are only seen from far away (city, facades). */
 export const detail = { k: 1 };
@@ -167,15 +170,17 @@ const DETAIL = LOW ? 0 : 1, NOISE = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 /** Rain on a surface that is no painted() one: call once after making the material. Reads U.wet. */
 export function wettable(m, porous = 1) { const was = m.onBeforeCompile, key = m.customProgramCacheKey?.() ?? ''; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.uWet = U.wet; s.uniforms.uTimeW = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw;').replace('#include <project_vertex>', '#include <project_vertex>\nvWw=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uWet,uTimeW;varying vec3 vWw;float hw(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float nw(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hw(i),hw(i+vec2(1,0)),f.x),mix(hw(i+vec2(0,1)),hw(i+1.),f.x),f.y);}`)
-  .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat pud=0.;if(uWet>.001){pud=smoothstep(.5,.66,nw(vWw.xz*.45)*.65+nw(vWw.xz*1.9)*.35)*smoothstep(.25,.9,uWet);diffuseColor.rgb*=mix(1.,${(1 - 0.42 * porous).toFixed(2)},uWet)*mix(1.,.82,pud);roughnessFactor=mix(roughnessFactor,mix(.42,.04,pud),uWet*${(0.5 + 0.5 * porous).toFixed(2)});}`)
+  .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat pud=0.;if(uWet>.001){pud=smoothstep(.5,.66,nw(vWw.xz*.45)*.65+nw(vWw.xz*1.9)*.35)*smoothstep(.25,.9,uWet);if(diffuseColor.g>diffuseColor.r*1.1&&diffuseColor.g>diffuseColor.b*1.2)pud=0.;/* a lawn soaks it up: no mirror puddles on grass */diffuseColor.rgb*=mix(1.,${(1 - 0.42 * porous).toFixed(2)},uWet)*mix(1.,.82,pud);roughnessFactor=mix(roughnessFactor,mix(.42,.04,pud),uWet*${(0.5 + 0.5 * porous).toFixed(2)});}`)
   .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(uWet>.001){vec2 rp=vec2(nw(vWw.xz*9.+uTimeW*2.),nw(vWw.zx*9.-uTimeW*2.3))-.5;normal=normalize(mix(normal,normalize((viewMatrix*vec4(rp.x*.06,1.,rp.y*.06,0.)).xyz),pud));}'); }; m.customProgramCacheKey = () => key + 'wet' + porous; m.needsUpdate = true; return m; }
 /** Painted surfaces with a little dirt and unevenness, so nothing looks like plastic. o = MeshStandardMaterial settings, plus surface: one of SURFACES for everything on it, wet: false if rain never falls on it. */
 export function painted(o = {}, grime = 1) {
-  const { surface, wet, ...rest } = o, m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, ...rest }), all = surface ? SID[surface] ?? 0 : 0, G = grime.toFixed(2); m.userData.painted = true; m.userData.roof = { value: wet === false ? 1 : 0 }; // roof = 1: indoors
+  const { surface, wet, ...rest } = o, m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, ...rest }), all = surface ? SID[surface] ?? 0 : 0, G = grime.toFixed(2); m.userData.painted = true; m.userData.roof = { value: wet === false ? 1 : 0 }; // roof = 1: indoors, 0: anywhere, -1: the outer shell of a building (gfx.js adopt), which the lamps inside rooms hardly reach
   m.onBeforeCompile = (s) => { s.uniforms.tSurf = U.surf; s.uniforms.uK1 = { value: K1 }; s.uniforms.uK2 = { value: K2 }; s.uniforms.uWet = U.wet; s.uniforms.uRoof = m.userData.roof; s.uniforms.uDayS = U.day;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aS;varying vec3 vW;varying vec3 vL;varying vec3 vO;varying vec2 vS;flat varying float vSk;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vL=transformed;vO=objectNormal;vS=aS.xy;vSk=aS.z;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW;varying vec3 vL;varying vec3 vO;varying vec2 vS;flat varying float vSk;uniform highp sampler2DArray tSurf;uniform vec4 uK1[16];uniform vec4 uK2[16];uniform float uWet,uRoof,uDayS; vec4 sD;vec4 sA,sB;vec2 sU;float pud; ${NOISE}
+varying vec3 vW;varying vec3 vL;varying vec3 vO;varying vec2 vS;flat varying float vSk;uniform highp sampler2DArray tSurf;uniform vec4 uK1[16];uniform vec4 uK2[16];uniform float uWet,uRoof,uDayS;
+#define LAMPS_IN uRoof
+ vec4 sD;vec4 sA,sB;vec2 sU;float pud; ${NOISE}
 vec2 flatAt(){vec3 a=abs(vO);return a.y>=max(a.x,a.z)?vL.xz:a.x>a.z?vL.zy:vL.xy;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { int sk=int(vSk+.5); ${all ? `sk=${all};` : ''} vec2 fl=flatAt(); sU=vSk>.5?vS:fl;
@@ -185,7 +190,11 @@ vec2 flatAt(){vec3 a=abs(vO);return a.y>=max(a.x,a.z)?vL.xz:a.x>a.z?vL.zy:vL.xy;
  sA=uK1[sk]; sB=uK2[sk]; if(vSk<.5&&sk>3) sA.yz*=.5; sU*=sA.x; sD=texture(tSurf,vec3(sU,float(sk)));
  vec4 blot=texture(tSurf,vec3(fl*.125,0.)); float gr=blot.b;
  diffuseColor.rgb*=1.+(sD.b-.5)*2.*sA.z; diffuseColor.rgb*=mix(1.,.84+.24*gr,${G}); diffuseColor.rgb*=mix(1.,mix(.72,1.,smoothstep(0.,.7,vW.y)),${G});
- pud=0.; if(uWet>.001&&uRoof<.5){ float up=smoothstep(.2,.95,normalize(vO).y),w=uWet*mix(.45,1.,up); pud=smoothstep(.5,.62,blot.a)*up*smoothstep(.25,.9,uWet)*step(vW.y,1.5); diffuseColor.rgb*=mix(1.,.62,w)*mix(1.,.85,pud); sB=vec4(mix(.38,.05,pud),w,0.,0.); } }`)
+ pud=0.; if(uWet>.001&&uRoof<.5){ float up=smoothstep(.2,.95,normalize(vO).y),w=uWet*mix(.45,1.,up); pud=smoothstep(.5,.62,blot.a)*up*smoothstep(.25,.9,uWet)*step(vW.y,1.5); if(sk==14||sk==15||sk==8) pud=0.; // grass, carpet and cloth soak it up: no mirror puddles on a lawn
+#ifdef USE_COLOR
+ if(vColor.g>vColor.r*1.1&&vColor.g>vColor.b*1.2) pud=0.;
+#endif
+ diffuseColor.rgb*=mix(1.,.62,w)*mix(1.,.85,pud); sB=vec4(mix(.38,.05,pud),w,0.,0.); } }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(mix(roughnessFactor,sB.x,sB.y)*(1.+(sD.a-.5)*2.*sB.w),.04,1.);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=max(metalnessFactor,sB.z);')
       .replace('#include <normal_fragment_maps>', DETAIL ? `#include <normal_fragment_maps>
@@ -194,6 +203,8 @@ vec2 flatAt(){vec3 a=abs(vO);return a.y>=max(a.x,a.z)?vL.xz:a.x>a.z?vL.zy:vL.xy;
 if(uRoof>.5){ float dn=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz); reflectedLight.indirectDiffuse*=mix(vec3(.90,.845,.77),vec3(.80,.81,.825),dn*.5+.5); reflectedLight.indirectSpecular*=.6; reflectedLight.directSpecular*=smoothstep(-1.,-.4,dn); }`);
   }; m.customProgramCacheKey = () => 'painted' + G + all; return m;
 }
+/** A soft dark round patch for the floor under something that can be pushed about: add it to the thing's own group, at its foot. r: radius in metres, k: how dark. One draw call each, so only for a handful of things; whatever stands still gets its patch from gfx.js by itself. */
+let blobM = null; export function blob(r = 0.5, k = 0.6) { const g = new T.RingGeometry(0, r, LOW ? 10 : 16, 2); g.rotateX(-PI / 2); const n = g.attributes.position.count, c = new Float32Array(n * 4), per = n / 3; if (TIER === 'high') k = 1 - (1 - k) ** 2; /* mixed in before the tone curve there: see the patches in gfx.js */ for (let i = 0; i < n; i++) c.set([0.03, 0.03, 0.04, [k, k * 0.8, 0][Math.floor(i / per)]], i * 4); g.setAttribute('color', new T.BufferAttribute(c, 4)); g.deleteAttribute('normal'); g.deleteAttribute('uv'); const m = new T.Mesh(g, blobM ??= new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.renderOrder = 1; m.name = 'blob'; return m; }
 export function canvas(w, h, draw) { const c = document.createElement('canvas'), k = LOW ? Math.min(1, 512 / Math.max(w, h)) : 1; c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); draw(g, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = LOW ? 4 : 8; return t; }
 export function sign(text, w, h, { bg = '#1d2b28', fg = '#fff', sub = '', size = 0.52, glow = 0.25, thick = 0 } = {}) {
   const t = canvas(Math.round(128 * w / h), 128, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = H * size; do { g.font = `800 ${s}px Archivo, Arial, sans-serif`; s *= 0.94; } while (g.measureText(text).width > W * 0.9); g.fillText(text, W / 2, H * (sub ? 0.4 : 0.53)); if (sub) { g.font = `600 ${H * 0.2}px Archivo, Arial, sans-serif`; g.globalAlpha = 0.8; g.fillText(sub, W / 2, H * 0.78); } });

@@ -26,7 +26,7 @@ export class Clear {
   constructor() { this.p = []; this.c = []; }
   tri(a, b, c, A, B, C) { for (const [p, q] of [[a, A], [b, B], [c, C]]) { this.p.push(...p); this.c.push(...q); } }
   quad(a, b, c, d, A, B = A, C = A, D = A) { this.tri(a, b, c, A, B, C); this.tri(a, c, d, A, C, D); }
-  glass(ax, az, bx, bz, y0, y1, a = 0.1, col = [0.75, 0.9, 0.9]) { this.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], [...col, a], [...col, a], [...col, a * 1.7], [...col, a * 1.7]); }
+  glass(ax, az, bx, bz, y0, y1, a = 0.1, col = [0.17, 0.24, 0.25] /* unlit, so a pale colour here lays a white veil over all that is behind it */) { this.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], [...col, a], [...col, a], [...col, a * 1.7], [...col, a * 1.7]); }
   shade(x, y, z, w, d, ry = 0, a = 0.3, s = 0.3) { const c = Math.cos(ry), n = Math.sin(ry), q = (u, v) => [x + c * u + n * v, y, z - n * u + c * v], i = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], I = i.map((p) => q(p[0] * 0.75, p[1] * 0.75)), O = i.map((p) => q(p[0] + Math.sign(p[0]) * s, p[1] + Math.sign(p[1]) * s)), K = [0.1, 0.09, 0.08, a], Z = [0.1, 0.09, 0.08, 0]; this.quad(...I, K); for (let k = 0; k < 4; k++) this.quad(I[k], I[(k + 1) % 4], O[(k + 1) % 4], O[k], K, K, Z, Z); }
   mesh() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 4)); g.computeBoundingSphere(); const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide })); m.renderOrder = 2; return m; }
 }

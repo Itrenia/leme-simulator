@@ -4,8 +4,10 @@ import { backpat } from './anim_backpat.js';
 import { push, punch, crawl } from './anim_brawl.js';
 import { danceOf } from './dances.js';
 import * as T from './three.module.min.js';
-import { Build, painted } from './kit.js';
-const skin = painted({ roughness: 0.75 }, 0), metal = painted({ roughness: 0.3, metalness: 0.85, envMapIntensity: 1.6 }, 0), V = (x, y, z) => new T.Vector3(x, y, z);
+import { Build, painted, U } from './kit.js';
+/** Rooms glow a little in their own colour at night (indoor.js); somebody standing in one must too, or clothes go black between the lamps. U.folk is 0 out of doors and by day. */
+const roomLit = (m) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey?.() ?? ''; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.uFolk = U.folk; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFolk;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.87)*uFolk;'); }; m.customProgramCacheKey = () => key + 'folk'; return m; };
+const skin = roomLit(painted({ roughness: 0.75 }, 0)), metal = painted({ roughness: 0.3, metalness: 0.85, envMapIntensity: 1.6 }, 0), V = (x, y, z) => new T.Vector3(x, y, z);
 const { sin, cos, abs, min, max, sign, PI, hypot } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const random = (n) => { let a = (n * 2654435761 + 12345) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 

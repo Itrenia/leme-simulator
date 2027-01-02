@@ -18,7 +18,7 @@ if(v.y>.004){ float ca=0.; vec2 q=v.xz/(v.y+.22); float veil=smoothstep(.42,.85,
  float tr=1.; vec3 sum=vec3(0.); float jit=h(gl_FragCoord.xy)*.22; vec2 toS=uSun.xz/max(uSun.y+.35,.35)*.16;
  for(int i=0;i<SLICES;i++){ float t=(float(i)+jit)/float(SLICES); float hgt=1.+.34*t; vec2 p=v.xz/(v.y+.055)*hgt*.82+drift*8.; float dn=heap(p,t); if(dn>0.){ float a=1.-exp(-dn*(LOW_K)); float up=heap(p+toS,min(1.,t+.22)); float lit=clamp(.50+.55*t-up*2.6,0.,1.); vec3 k=mix(dark,light,lit); k+=vec3(1.,.9,.7)*pow(s,14.)*.5*(1.-a)*uDay; sum+=tr*a*k; tr*=1.-a; if(tr<.02) break; } }
  float fade=smoothstep(.012,.17,v.y); float al=(1.-tr)*fade; vec3 cc=sum/max(1.-tr,1e-3); cc=mix(c*1.02,cc,.55+.45*smoothstep(.03,.35,v.y)); c=mix(c,cc*mix(.055,1.,uDay),al*.96); ca=al;
- c+=step(.9975,h(floor(v.xz/(v.y+.3)*170.)))*(1.-uDay)*(1.-ca)*.6*smoothstep(.05,.3,y); }
+ { vec2 sp=v.xz/(v.y+.3)*170.; c+=step(.9975,h(floor(sp)))*smoothstep(.42,.12,length(fract(sp)-.5))*smoothstep(.78,1.,1.-uDay)*(1.-ca)*.9*smoothstep(.05,.3,y); } } // stars: round, and only once the sky is really dark
 c=mix(c,mix(vec3(.055,.065,.085),vec3(.60,.65,.68),uDay),uWet*.45*(1.-.5*y)); gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

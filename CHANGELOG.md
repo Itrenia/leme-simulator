@@ -4,6 +4,30 @@ What is new in Leme Simulator, newest first. Play: https://itrenia.github.io/lem
 
 Every change to the game adds a line under its date, in the same commit.
 
+## 2 Jan 2027
+
+### Faster
+- Much smoother on laptops and computers without a strong graphics card: about twice the frame rate in the studio, canteen and library, and clearly more on the plaza. The picture is exactly the same.
+- How: walls and floors are laid down first, so nothing hidden behind them is lit and shaded any more, and a lamp only costs the pixels it really reaches.
+- Add `?depth=0` to the address to switch the first part off and compare.
+- New graphics setting "Lowest", for computers that can hardly draw 3D: plain light without gloss, two lamps, no shadow map, no smoothed edges, fewer pixels. About three times as fast as "Low". A computer without a graphics card picks it by itself, and the game tells you about it once if "Low" is still too slow. Or add `?tier=potato` to the address.
+
+### Looks
+- Rain no longer leaves white mirror puddles all over the lawns. Paving and roads still get them.
+- Stars come out only once the sky is really dark, not in the pink of dusk, and they are small round points now instead of dashes.
+- Raindrop rings on the ground are soft and fade as they widen, instead of drawn white outlines.
+- Your hostel room: the camera stays inside the room now instead of backing out through the door, on computers and phones. The game opens on a proper view of the room.
+- The Late Mart glass no longer turns the whole view milky, and the camera stays on your side of it.
+- You can no longer walk or cycle right up to the far office and housing blocks around the campus. The offices also got a ground floor and softer lit windows at night.
+- People, chairs, stools and bean bags sit on soft floor shadows now: indoors, at dusk, at night and on phones.
+- At night the courtyard outside a lit studio is dark, instead of being lit like day by the room lamps.
+- Your clothes no longer turn black inside lit rooms at night.
+
+### People
+- The students in the lecture theatre and the cohort classroom are real-looking people now, with different hair, skin and clothes, instead of identical dummies with square eyes.
+- They shift in their seats, check their phones and chat, and the ones sitting next to you have full faces and hands.
+- New: the back pat. Walk up close behind somebody who is standing and look at their back: the button offers "Pat ... on the back". Leme does it with both hands, and it looks like tying a ribbon on their back. They have something to say about it.
+
 ## 31 Dec 2026
 
 ### Ubi Driving Centre: get your licence
