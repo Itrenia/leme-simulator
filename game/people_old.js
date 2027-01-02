@@ -275,7 +275,7 @@ function addProps(b, L) { const y = HAND + 0.005, x = -SHX + 0.024; b.box(x, y -
 
 // ---------------------------------------------------------------- a person: skeleton, poses, steps
 /** Another face for the player: skin, hair, glasses, build. {} gives Leme his own back. */
-const LEME0 = { ...ROLE.leme }; ROLE.friend = LEME0; export function setFace(o = {}) { for (const k in ROLE.leme) delete ROLE.leme[k]; Object.assign(ROLE.leme, LEME0, o); for (const k of [...CACHE.keys()]) if (/^leme/.test(k)) CACHE.delete(k); }
+const LEME0 = { ...ROLE.leme }; ROLE.friend = LEME0;
 const CACHE = new Map(), REST = { spine: [null, 0, SP, 0], chest: ['spine', 0, CH, 0], head: ['chest', 0, HY, -0.006], lids: ['head', 0, HY + HC + EY, HZ], mouth: ['head', 0, HY + HC - 0.07, HZ + 0.09], bag: ['chest', 0, 1.3, 0], hold: [null, ...HOLD] };
 for (const j of [0, 1]) { const s = j ? 1 : -1; REST['u' + j] = ['chest', s * SHX, SHY, 0]; REST['e' + j] = ['u' + j, s * SHX, SHY - A1, 0]; REST['h' + j] = ['e' + j, s * SHX, SHY - A1 - A2, 0]; REST['t' + j] = [null, s * 0.086, HIP, 0]; REST['k' + j] = ['t' + j, s * 0.086, HIP - L1, 0]; REST['f' + j] = ['k' + j, s * 0.086, HIP - L1 - L2, 0]; } for (const j of [0, 1]) REST['g' + j] = ['h' + j, (j ? 1 : -1) * SHX, SHY - A1 - A2 - 0.086, 0]; REST.phone = REST.knife = ['h0', -SHX + 0.024, HAND, 0];
 function dressed(style) {
@@ -379,7 +379,3 @@ export function paperModel(floors, s = 1) {
   const b = new Build(), H = 0.44; b.box('#c9b48c', 0, -0.1, 0, 6.4, 0.1, 6.4); for (const [x, z, w, d, h] of [[-2.6, 2.4, 0.8, 1.2, 0.5], [2.6, -2.3, 1, 1, 0.7], [2.5, 2.5, 1, 0.8, 0.35], [-2.5, -2.4, 1.1, 0.9, 0.9]]) b.box('#d9d4c6', x, 0, z, w, h, d);
   floors.forEach((f, i) => { b.box(CARD[i % 4], f.x, i * H, f.z, f.w, 0.1, f.d); b.box(i % 2 ? '#a9c3c6' : '#9db8bd', f.x, i * H + 0.1, f.z, f.w * 0.86, H - 0.1, f.d * 0.86); for (const [p, q] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('#b98a58', f.x + p * f.w * 0.46, i * H + 0.1, f.z + q * f.d * 0.46, 0.07, H - 0.1, 0.07); }); const m = b.mesh(skin); m.scale.setScalar(s); const g = new T.Group(); g.add(m); return g;
 }
-
-// ---------------------------------------------------------------- for people_new.js: who somebody is, and the things in the hands as loose meshes, each in the space of the bone that carries it
-export { lookOf };
-export function propGeos(L) { const b = new Body(false), out = {}; addProps(b, L); const by = {}; for (let q = 0; q < b.i.length; q += 3) (by[BONES[b.si[b.i[q] * 4]]] ??= []).push(b.i[q], b.i[q + 1], b.i[q + 2]); for (const n in by) { const o = n === 'hold' ? HOLD : REST[n].slice(1), g = new T.BufferGeometry(), P = [], N = [], C = []; for (const i of by[n]) { P.push(b.p[i * 3] - o[0], b.p[i * 3 + 1] - o[1], b.p[i * 3 + 2] - o[2]); N.push(b.n[i * 3], b.n[i * 3 + 1], b.n[i * 3 + 2]); C.push(b.c[i * 3], b.c[i * 3 + 1], b.c[i * 3 + 2]); } for (const [k, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(k, new T.Float32BufferAttribute(a, 3)); out[n] = g; } return out; }

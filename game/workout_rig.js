@@ -1,7 +1,7 @@
-// Puts a pose of anim_workout.js on a body, after person.step(): new bodies (people_base.js bones, with hips, blades, half-way bones, toes, fingers) and the old ones (without). Own arithmetic, no world matrices.
+// Puts a pose of anim_workout.js on a body, after person.step(). Own arithmetic, no world matrices.
 import * as T from './three.module.min.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), { min, max, acos, sqrt, abs, sin, cos, hypot } = Math, clamp = (v, a, b) => min(b, max(a, v));
-const e0 = new T.Euler(), m0 = new T.Matrix4(), X = V(), Y = V(), Z = V(), d = V(), pole = V(), a1 = V(), a2 = V(), to = V(), S = V(), E = V(), tmp = V(), qh = Q(), qs = Q(), qc = Q(), qb = Q(), qa = Q(), qf = Q(), q1 = Q(), q2 = Q(), ph = V(), ps = V(), pc = V(), pb = V(), UX = V(1, 0, 0), UY = V(0, 1, 0), known = new WeakMap(), FLAT = [-0.17, -0.16, -0.12]; let twist = null; if (/[?&]people=new/.test(globalThis.location?.search ?? '')) import('./people_base.js').then((m) => (twist = m.twist)).catch(() => 0);
+const e0 = new T.Euler(), m0 = new T.Matrix4(), X = V(), Y = V(), Z = V(), d = V(), pole = V(), a1 = V(), a2 = V(), to = V(), S = V(), E = V(), tmp = V(), qh = Q(), qs = Q(), qc = Q(), qb = Q(), qa = Q(), qf = Q(), q1 = Q(), q2 = Q(), ph = V(), ps = V(), pc = V(), pb = V(), UX = V(1, 0, 0), UY = V(0, 1, 0), known = new WeakMap(), FLAT = [-0.17, -0.16, -0.12];
 const NAMES = /^(hips|spine|chest|neck|head|eye[01]|[cuvewhgtkfo][01]|(ix|mr|pk|th)[AB][01])$/, eul = (q, r) => q.setFromEuler(e0.set(r[0], r[1], r[2])), put = (v, a) => v.set(a[0], a[1], a[2]);
 /** Bones and measures of a person. null while the body is still being made. */
 export function measure(me) {
@@ -28,7 +28,6 @@ export function apply(me, P, w = 1) {
     const cl = P['c' + j]; qb.copy(qc); if (n('c')) { n('c').rotation.set(0, -s * cl[1], s * cl[0]); pb.copy(put(tmp, G.c[j]).applyQuaternion(qc)).add(pc); qb.multiply(n('c').quaternion); S.copy(put(tmp, G.u[j]).applyQuaternion(qb)).add(pb); } else S.copy(put(tmp, G.c[j]).applyQuaternion(qc)).add(pc);
     put(to, P['w' + j]); put(pole, P['e' + j]).sub(S); two(n('u'), n('v'), n('e'), G.A1, G.A2, qb, -1); n('w')?.quaternion.identity(); put(Y, P['f' + j]).normalize().negate(); put(X, P['n' + j]).multiplyScalar(j ? -1 : 1); X.addScaledVector(Y, -X.dot(Y)).normalize(); Z.crossVectors(X, Y); m0.makeBasis(X, Y, Z); n('h').quaternion.copy(q1.copy(qa).invert()).multiply(q2.setFromRotationMatrix(m0));
     const c = P['curl' + j], z = -s; if (n('g') && !n('ixA')) n('g').rotation.set(0, 0, z * c[1]); const F = c[4] ?? 0, m = (a, b) => a + (b - a) * F; ['ix', 'mr', 'pk'].forEach((f2, i) => { n(f2 + 'A')?.rotation.set((i - 0.8) * 0.05, 0, z * m(c[i] * 0.9, FLAT[i] - c[i] * 0.55)); n(f2 + 'B')?.rotation.set(0, 0, z * m(c[i] * 1.15, 0.06 + c[i] * 1.25)); }); n('thA')?.rotation.set(0, z * c[3] * 0.32, z * m(c[3] * 0.12, -0.52)); n('thB')?.rotation.set(-c[3] * 0.3, 0, z * c[3] * 0.25); }
-  if (twist && B.v0) twist(B);
   if (w < 1) K.L.forEach((n, i) => { const b = B[n]; b.quaternion.slerpQuaternions(K.q[i], q1.copy(b.quaternion), w); b.position.lerpVectors(K.p[i], tmp.copy(b.position), w); });
   const F = me.face; if (F) ['blink', 'smile', 'laugh', 'open', 'brow', 'frown'].forEach((n, i) => { F[n] += (P.face[i] - F[n]) * w; }); return true;
 }

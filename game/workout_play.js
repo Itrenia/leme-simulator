@@ -6,7 +6,7 @@ export const DRILL = { id: '5x30', name: '5x30', note: 'Forearm plank body saw. 
 const { sin, cos, PI, abs, exp } = Math, SPB = 60 / phonk.BPM, wrap = (a) => Math.atan2(sin(a), cos(a));
 /** o: { ctx, P: the player, audio: () => ({ ac, out, mute }), person: from people.js, outfit: () => id of what he wears } */
 export function create({ ctx, P, audio, person, outfit }) {
-  // nobody trains with a tote and a drawing tube on the shoulder: the same body in the same clothes, without them (w and vary: people_new.js knows him by the tube)
+  // nobody trains with a tote and a drawing tube on the shoulder: the same body in the same clothes, without them
   let him = null, wears = null; const dressed = () => { const id = outfit() ?? 'leme'; if (him && wears === id) return him; if (him) { ctx.scene.remove(him.g); him.g.traverse((m) => m.geometry?.dispose()); } wears = id; him = person({ like: /^(leme|studio)$/.test(id) ? 'leme' : 'leme:' + id, bag: null, tube: false, hands: 'side', w: -0.14, vary: 0.35 }); him.g.userData.live = true; him.g.visible = false; him.pose = 'stand'; ctx.scene.add(him.g); return him; };
   let part = null, u = 0, phase = 0, amp = 0, w = 0, t = 0, from = null, last = null, since = 0, at = null, music = false, hurry = 1;
   const quiet = (f = 0.7) => { if (music) phonk.stop(f); music = false; }, sound = (ahead) => { const { ac, out, mute } = audio(); if (!ac || mute || music) return; music = true; phonk.start(ac, out, { at: ahead, fade: 1.1, level: 0.42 }); };
