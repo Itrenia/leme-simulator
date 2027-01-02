@@ -86,6 +86,7 @@ async function canteen(ctx, { T, PLAN }) {
       const [x, z] = f.at(u, v);
       b.copy(q, x, Y + y, z, f.h + r, sc);
     };
+  await ctx.breath?.();
   const trayB = (c) =>
       stat('tray' + c, () => {
         const q = new Build(),
@@ -122,6 +123,7 @@ async function canteen(ctx, { T, PLAN }) {
       ['caifan', { items: ['kangkong', 'pork', 'egg'] }, 1],
       ['nasi', {}, 2],
     ];
+  await ctx.breath?.();
   const plate = (f, u, y, v, k, tray = '#8c4a34') => {
     if (tray) lay(f, trayB(tray), u, y, v);
     const [n, o, from] = half[k % 4];
@@ -174,6 +176,7 @@ async function canteen(ctx, { T, PLAN }) {
   wall(W, 0, 6.6);
   windows(W, 6.6, W.l);
   wall(S, 0.1, 4.4);
+  await ctx.breath?.();
   wall(S, 7, S.l - 0.1);
   bx(S, WHITE, 5.7, 2.5, 0.06, 2.6, H - 2.5, 0.12);
   bx(S, LIME, 5.7, 2.42, 0.08, 2.6, 0.08, 0.2);
@@ -203,6 +206,7 @@ async function canteen(ctx, { T, PLAN }) {
     const [x, z] = W.at(u, v);
     ctx.disc(x, z, 0.38, RM.y, RM.y + H, true);
   }
+  await ctx.breath?.();
 
   // ---- signs
   const poster = (bg, fg, a, big, small, art) => (q, w, h) => {
@@ -340,6 +344,7 @@ async function canteen(ctx, { T, PLAN }) {
       ['#d8a03c', '#e9c987', '#b86a2c', '#8fb35a'],
     ],
   ];
+  await ctx.breath?.();
   const cells = {};
   ST.forEach((t, i) => (cells['s' + i] = [(i % 2) * 512, (i >> 1) * 160, 512, 160, board(...t)]));
   Object.assign(cells, {
@@ -465,6 +470,7 @@ async function canteen(ctx, { T, PLAN }) {
     ],
     white: [980, 980, 40, 40],
   });
+  await ctx.breath?.();
   const at = new Atlas(cells),
     pic = (k, f, u, y, v, w, h, back = 0, m = 1, tilt = 0) => {
       const [x, z] = f.at(u, v);
@@ -497,7 +503,8 @@ async function canteen(ctx, { T, PLAN }) {
       '#7a3d20',
     ],
     steam = [];
-  ST.forEach((t, i) => {
+  await ctx.breath?.();
+  for (const [i, t] of ST.entries()) {
     const u0 = U0 + i * SW,
       c = u0 + SW / 2;
     bx(L, WHITE, u0, 0, 1.7, 0.12, H, 3.35);
@@ -784,7 +791,9 @@ async function canteen(ctx, { T, PLAN }) {
       }
       cook(c + 0.8);
     }
-  });
+    await ctx.breath?.();
+  }
+  await ctx.breath?.();
   bx(L, WHITE, U0 + 7 * SW, 0, 1.7, 0.12, H, 3.35);
   block(L, U0 + 7 * SW, 1.7, 0.16, 3.4, H, true);
   pic('chope', W, 5.3, 1.78, 0.14, 1.7, 0.3);
@@ -860,6 +869,7 @@ async function canteen(ctx, { T, PLAN }) {
   pic('cutlery', L, 16.7, 1.8, 5.52, 2.1, 0.34);
   pic('cutlery', L, 16.7, 1.8, 5.48, 2.1, 0.34, Math.PI);
   bx(W, WOOD, 2.2, 0.85, 0.15, 3.0, 1.42, 0.05);
+  await ctx.breath?.();
   bx(W, '#4e5a50', 2.2, 0.9, 0.18, 2.9, 1.32, 0.02);
   ['dsbj', 'pinup', 'club', 'lost'].forEach((k, i) => pic(k, W, 1.14 + i * 0.71, 1.6 + (i % 2) * 0.06, 0.2 + i * 0.001, 0.64, 0.89));
   for (const [u, y] of [
@@ -884,6 +894,7 @@ async function canteen(ctx, { T, PLAN }) {
   pic('corr', EA, 5.3, 3.12, 0.14, 2.6, 0.49);
   pic('cutH', L, 44.7, 3.1, 0.12, 2.3, 0.5);
   pic('cutH', L, 51, 3.1, 0.12, 1.7, 0.37);
+  await ctx.breath?.();
 
   const green = []; // plants indoors
   // ---- tables. seats remembers where people can sit
@@ -930,6 +941,7 @@ async function canteen(ctx, { T, PLAN }) {
     if ([10.3, 19.6, 28.9, 38.2].every((c) => Math.abs(c - u) > 1.35))
       RB[i] = table(L, u, 10, 0.75, 0.75, i % 2 === 0, [1, 3, 0, 5, 2][i % 5]);
   }
+  await ctx.breath?.();
   for (const [u, v, k] of [
     [42.2, 2.9, 0],
     [45.6, 7.4, 1],
@@ -970,6 +982,7 @@ async function canteen(ctx, { T, PLAN }) {
     RD.push(o);
     tab(W, u, v, o);
   }
+  await ctx.breath?.();
   // window counter with high stools
   for (let u = 4; u < N.l - 12; u += 9) {
     ad(N, top(7.2, 0.5, 0.06, 0.05), '#cfa06a', u + 4, 1.02, 0.52);
@@ -1020,6 +1033,7 @@ async function canteen(ctx, { T, PLAN }) {
     on(L, 3.4 + i * 3.15 + q * 0.18, 7.45 + dv, k);
     cup(L, 3.4 + i * 3.15 + q * 0.12, 7.45 + dv + 0.27, k % 2 ? '#e2b45a' : '#5b3520');
   }
+  await ctx.breath?.();
   for (const i of [0, 3, 6, 9, 11])
     if (RB[i]) {
       on(L, 2.2 + i * 2.35 - 0.12, 10, i);
@@ -1144,6 +1158,7 @@ async function canteen(ctx, { T, PLAN }) {
     bx(W, '#c99a62', 6.9, 0.78, 4.58, 0.36, 0.02, 0.14);
     block(W, 6.9, 4.4, 0.45, 0.45, 0.9);
   }
+  await ctx.breath?.();
 
   // ---- ceiling: light strips, fans, lamps
   for (let u = 3; u < 53; u += 4.2)
@@ -1176,6 +1191,7 @@ async function canteen(ctx, { T, PLAN }) {
     const [x, z] = f.at(u, v);
     ctx.lamp(x, Y + 3.2, z, 30, 13, '#fff1da', 0.75);
   }
+  await ctx.breath?.();
   const lamps = ctx.lamps.slice(l0);
   {
     const [x, z] = L.at(9.5, -3);
@@ -1208,6 +1224,7 @@ async function canteen(ctx, { T, PLAN }) {
         }
       }
     };
+  await ctx.breath?.();
   planter(37, 53.2, BV + 0.24);
   block(L, 45.2, BV + 0.24, 16.6, 0.46, 1.05);
   const rail = (u0, v0, u1, v1) => {
@@ -1237,6 +1254,7 @@ async function canteen(ctx, { T, PLAN }) {
   }
   const slope = Math.atan2(RM.y, RUN),
     len = Math.hypot(RM.y, RUN);
+  await ctx.breath?.();
   for (const q of [-1, 1]) {
     const v = sv + q * (sw / 2 + 0.03),
       [x, z] = L.at(T0 - RUN / 2, v);
@@ -1263,6 +1281,7 @@ async function canteen(ctx, { T, PLAN }) {
     const [x, z] = L.at(44.5, -1.5);
     ctx.lamp(x, Y + 2.8, z, 16, 10, '#ffd9a0', 0);
   }
+  await ctx.breath?.();
   for (const u of [40, 44.6, 49]) {
     bx(L, DARK, u, 2.6, -0.06, 0.16, 0.24, 0.12);
     glow(L, '#ffe0a8', u, 2.62, -0.13, 0.1, 0.16, 0.03);
@@ -1290,6 +1309,7 @@ async function canteen(ctx, { T, PLAN }) {
   const SN = steam.length * 3,
     sp = new Float32Array(SN * 3),
     sg = new T.BufferGeometry();
+  await ctx.breath?.();
   sg.setAttribute('position', new T.BufferAttribute(sp, 3));
   const sc = document.createElement('canvas');
   sc.width = sc.height = 64;
@@ -1337,6 +1357,7 @@ async function canteen(ctx, { T, PLAN }) {
   };
   const bs = birdy(false),
     bf = birdy(true);
+  await ctx.breath?.();
   bs.frustumCulled = bf.frustumCulled = false;
   g.add(bs, bf);
   const spotB = [
@@ -1364,6 +1385,7 @@ async function canteen(ctx, { T, PLAN }) {
       q.h = Math.atan2(q.b.x - q.a.x, q.b.z - q.a.z);
     },
     ZERO = new T.Matrix4().makeScale(0, 0, 0);
+  await ctx.breath?.();
   let game = null;
   const ds = V(1, 1, 1),
     qt = new T.Quaternion(),
@@ -1461,6 +1483,7 @@ async function canteen(ctx, { T, PLAN }) {
     bf.visible = nf > 0;
     bs.visible = day;
   });
+  await ctx.breath?.();
   // leftover catering appears in the afternoon
   const CT = [5.2, 11],
     buffet = () => {
@@ -1486,6 +1509,7 @@ async function canteen(ctx, { T, PLAN }) {
     const [x, z] = W.at(...CT);
     ctx.rbox(x, z, 3.3, 0.86, W.h, RM.y, RM.y + 0.9);
   }
+  await ctx.breath?.();
   bx(W, '#e8e7e1', CT[0], 0, CT[1], 3.1, 0.7, 0.7);
   ad(W, top(3.2, 0.8, 0.05), '#cfa06a', CT[0], 0.7, CT[1]);
   (ctx.onNight ??= []).push((night, hour) => {
@@ -1520,6 +1544,7 @@ async function canteen(ctx, { T, PLAN }) {
     const [x, z] = L.at(stallU(1) + 1.45, 4.1);
     ctx.place('lunch', x, RM.y, z, L.h + Math.PI);
   }
+  await ctx.breath?.();
   ctx.spot({
     id: 'dsbj',
     at: sAt(W, 1.7, 1.1),
@@ -1546,6 +1571,7 @@ async function canteen(ctx, { T, PLAN }) {
         );
     },
   });
+  await ctx.breath?.();
 
   // ================================================================ people
   const stand = (f, u, v, r = 0) => ({ at: sAt(f, u, v), h: f.h + r }),
@@ -1623,6 +1649,7 @@ async function canteen(ctx, { T, PLAN }) {
       }
     },
   });
+  await ctx.breath?.();
   man({
     ...stand(L, stallU(2) - 0.6, 2.35),
     look: { like: 'auntie4', apron: '#2f6b46' },
@@ -1648,6 +1675,7 @@ async function canteen(ctx, { T, PLAN }) {
       'Last time I worked on site. Now I build noodles. Less rain.',
     ],
   });
+  await ctx.breath?.();
   man({
     ...stand(L, stallU(4) + 1.3, 2.3),
     look: { like: 18, sex: 'm', top: 'tee', topC: '#26282c', apron: '#a81f1f', bag: null },
@@ -1673,6 +1701,7 @@ async function canteen(ctx, { T, PLAN }) {
       'Teh tarik? Wait, I pull properly.',
     ],
   });
+  await ctx.breath?.();
   man({
     ...stand(L, stallU(6) + 0.2, 2.3),
     look: { like: 'uncle5', skin: '#7d5238', apron: '#2c2f36' },
@@ -1699,6 +1728,7 @@ async function canteen(ctx, { T, PLAN }) {
       "Four o'clock is quiet. I like four o'clock.",
     ],
   });
+  await ctx.breath?.();
   const TA = RC[7]; // the studio table, west wing
   man({
     ...TA[1],
@@ -1740,6 +1770,7 @@ async function canteen(ctx, { T, PLAN }) {
       api.pass(5, false);
     },
   });
+  await ctx.breath?.();
   man({
     ...TA[2],
     look: { like: 11, sex: 'm', hair: 'curtain', top: 'tee', topC: '#17181b', print: null, bottomC: '#1c1d21', lanyard: false },
@@ -1775,6 +1806,7 @@ async function canteen(ctx, { T, PLAN }) {
       'Balsa went up again. I am eating plain rice in solidarity.',
     ],
   });
+  await ctx.breath?.();
   man({
     ...RC[6][3],
     look: { like: 9, sex: 'm', hair: 'short', glasses: 'round' },
@@ -1799,6 +1831,7 @@ async function canteen(ctx, { T, PLAN }) {
       'Is it true that studio never closes?',
     ],
   });
+  await ctx.breath?.();
   man({
     ...RC[8][3],
     look: { like: 24, sex: 'm', hair: 'fringe' },
@@ -1823,6 +1856,7 @@ async function canteen(ctx, { T, PLAN }) {
     ],
   });
   const TE = RA[5];
+  await ctx.breath?.();
   man({
     ...TE[0],
     look: { like: 5, sex: 'm', skin: '#8a5a3c', hair: 'short' },
@@ -1847,6 +1881,7 @@ async function canteen(ctx, { T, PLAN }) {
       'It passed simulation. The table did not simulate.',
     ],
   });
+  await ctx.breath?.();
   man({
     ...TE[4],
     look: { like: 3, sex: 'm', hair: 'fringe' },
@@ -1921,6 +1956,7 @@ async function canteen(ctx, { T, PLAN }) {
       } else api.fx({ sanity: 1 });
     },
   });
+  await ctx.breath?.();
   man({
     ...RC[1][3],
     look: { like: 7, sex: 'f', hair: 'curly' },
@@ -1946,6 +1982,7 @@ async function canteen(ctx, { T, PLAN }) {
       'It is breezier here than in the simulation we made of it.',
     ],
   });
+  await ctx.breath?.();
   man({
     ...RB[5][1],
     look: { like: 15, sex: 'm', hair: 'fringe' },
@@ -1971,6 +2008,7 @@ async function canteen(ctx, { T, PLAN }) {
       'Year 2 again? You all look like year 5.',
     ],
   });
+  await ctx.breath?.();
   for (const q of SEATS)
     if (ctx.people.some((o) => Math.hypot(o.at[0] - q.at[0], o.at[2] - q.at[2]) < 0.35 && Math.abs(o.at[1] - RM.y) < 1)) q.used = true;
   await ctx.breath?.();

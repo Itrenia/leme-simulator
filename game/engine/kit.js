@@ -1605,3 +1605,10 @@ export function foliage() {
   const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: leafT, alphaTest: 0.45 });
   return { leafM, crown, depth };
 }
+/** A copy of a material with its shader changes. material.clone() alone loses them (rain, wear, glow). */
+export const twin = (m) => {
+  const c = m.clone();
+  c.onBeforeCompile = m.onBeforeCompile;
+  c.customProgramCacheKey = m.customProgramCacheKey;
+  return c;
+};

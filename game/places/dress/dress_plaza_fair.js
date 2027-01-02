@@ -630,6 +630,7 @@ export default async function fair(D, K) {
   }
   stock('crate_b', CRATE.b);
   stock('crate_r', CRATE.r);
+  await D.breath();
   stock('crate_g', CRATE.g);
   for (const [id, f] of [
     ['rollup', rollup],
@@ -707,6 +708,7 @@ export default async function fair(D, K) {
       });
     }
   });
+  await D.breath();
   count('stalls');
   await D.breath();
   // ---- knock the tins: ten tins on a plank, three balls on a stool
@@ -824,6 +826,7 @@ export default async function fair(D, K) {
       }
     });
   }
+  await D.breath();
   // ---- between the tents
   {
     const g = (x, dz = 0) => [x, zw(x) + 2.0 + dz];
@@ -907,6 +910,7 @@ export default async function fair(D, K) {
     board(L, 'crit', ...g(-101.1, 1.3), RY + 0.3, true, 0.52, 0.26, 0.45);
     put('recycle', ...g(-94.6, -1.25), RY, { solid: [1.42, 0.44, 0.97], fit: 0 });
   }
+  await D.breath();
   // ---- the south side: bunting poles and standing boards on the edge of the way
   {
     const SP = [-129, -117.5, -106, -95.5],
@@ -952,6 +956,7 @@ export default async function fair(D, K) {
           0.4 + (rnd() - 0.5) * 0.3,
         );
   }
+  await D.breath();
   count('gaps');
   await D.breath();
   // ---- the way in from the MRT: the big banner, the tube man, the coffee cart
@@ -991,6 +996,7 @@ export default async function fair(D, K) {
     put('blower', tx, tz, 0.4, { solid: [0.55, 0.55, 0.55] });
     tubeman(L, tx, 0.56, tz, low);
   }
+  await D.breath();
   {
     const cx = -146,
       cz = 23.2,
@@ -1051,6 +1057,7 @@ export default async function fair(D, K) {
       K.far(air(ctx, s[0], 1.5, s[1], 9, 0, 0.1, 0.7, 0.16), s[0], s[1], 45, 0);
     }
   }
+  await D.breath();
   // ---- under the bridge: a brass rose in the floor and the drains where the roof drips
   {
     const x = -81,
@@ -1143,6 +1150,7 @@ export default async function fair(D, K) {
       K.far(air(ctx, p[0], 0.75, p[1] - 0.2, 22, 1, 0.07, 3.4, 1.8), p[0], p[1], 60, 0);
     }
   }
+  await D.breath();
   count('bridge');
   await D.breath();
   // ---- further east: lights over the way, a hopping game, covers and leaves
@@ -1180,6 +1188,7 @@ export default async function fair(D, K) {
     put('hydrant', -68.2, 23.4, 0.5, { solid: [0.3, 0.3, 0.75] });
     put('cone', -74.2, 19.0, 0.3, { fit: 0 });
   }
+  await D.breath();
   count('east');
 }
 

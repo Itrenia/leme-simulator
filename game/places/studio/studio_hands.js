@@ -2309,12 +2309,11 @@ export async function hands(e) {
       left = rubbish.length;
     }
   }
-  let paid = 0;
   ctx.updates.push((dt, t, p, s) => {
     const f = s?.flags;
     if (!f || !API) return;
-    if (f.tidied !== undefined && f.tidied === s.day && paid !== s.day + 1 && Math.abs(p.y - Y) < 2 && p.x > -68 && p.z < -38) {
-      paid = s.day + 1;
+    if (f.tidied !== undefined && f.tidied === s.day && Math.abs(p.y - Y) < 2 && p.x > -68 && p.z < -38) {
+      API.flag('tidied', -1);
       API.fx({ cash: 2, sanity: 3 });
       API.toast('A yellow note on your screen: "thanks, whoever you are". Two dollars under it.', 5);
     }

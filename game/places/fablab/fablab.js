@@ -51,6 +51,7 @@ export default async function (ctx, { T, PLAN }) {
     wn = [-wd[1], wd[0]],
     west = (t, d) => [A[0] + wd[0] * t + wn[0] * d, A[1] + wd[1] * t + wn[1] * d],
     wr = Math.atan2(wn[0], wn[1]);
+  await breath();
 
   // ================================================================ the spiral stair
   const SC = [14, -9.4],
@@ -144,6 +145,7 @@ export default async function (ctx, { T, PLAN }) {
     }
     stair.add(wedge(land[0], land[1], 0.12, Rh, 0.1), '#5d6466', SC[0], Y2 - 0.1, SC[1]);
   }
+  await breath();
   const wy = (p, y) => {
     const [X, Z] = W(...p);
     return [X, y, Z];
@@ -184,6 +186,7 @@ export default async function (ctx, { T, PLAN }) {
       v = (p, y) => new T.Vector3(p[0], y, p[1]);
     for (const y of [0.35, 0.68, 1.03]) U.B.bar(y > 1 ? '#2f3437' : '#aeb4b6', v(e1, y), v(e2, y), y > 1 ? 0.024 : 0.009);
   }
+  await breath();
   // the hole in the floor above: a round one without the landing. Floors that lie over it get the same hole
   const hole = [SC, ...Array.from({ length: 19 }, (_, i) => pt(land[1] + (i / 18) * (2 * PI - 0.86), Rh - 0.02))],
     holeW = hole.map((p) => W(...p)),
@@ -225,6 +228,7 @@ export default async function (ctx, { T, PLAN }) {
       return z > -19 ? [18.2, 52.8] : q;
     },
   );
+  await breath();
   const bay = (K2, x, z, w = 2.4) => K2.L.box('#fff', x, 3.42, z, w, 0.05, 0.34) && K2.B.box('#8d9395', x, 3.47, z, w + 0.1, 0.1, 0.44);
   for (const x of [21, 28.5, 36, 43.5, 51]) for (const z of [-3.6, -7.8]) bay(G, x, z);
   for (const [x, z] of [
@@ -259,6 +263,7 @@ export default async function (ctx, { T, PLAN }) {
     ],
     { h: H1 },
   );
+  await breath();
   G.glazing(A, F, [], { h: H1 });
   const DE = dist(D, E1),
     CD = dist(C, D),
@@ -284,6 +289,7 @@ export default async function (ctx, { T, PLAN }) {
     ],
     { h: H1 },
   );
+  await breath();
   // inner walls: wood workshop and CNC room between the hall and the corridor
   const zS = -12,
     zN = -19.2;
@@ -314,6 +320,7 @@ export default async function (ctx, { T, PLAN }) {
     ],
     { h: H1 },
   );
+  await breath();
   G.wall([18, zN], [18, zS], [['win', 2, 5]], { h: H1 });
   G.wall([53, zN], [53, zS], [], { h: H1 });
   G.wall([34.3, zN], [34.3, zS], [['win', 1.6, 5.4]], { h: H1 });
@@ -359,6 +366,7 @@ export default async function (ctx, { T, PLAN }) {
     G.column(x, z, 0.52, n);
     U.column(x, z, 0.52, n);
   }
+  await breath();
   // --- entry: mat, counter, lockers, goggles
   G.Q.add('welcome', 8.7, 0.05, -1.1, 2.2, 0.8, 0, -PI / 2);
   {
@@ -389,6 +397,7 @@ export default async function (ctx, { T, PLAN }) {
     w.box('#c9a26b', 0, 2.42, 0.16, 5, 0.04, 0.3);
     for (let i = 0; i < 9; i++) w.box(['#2f6db4', '#d9b23a', '#c2352b', '#e6e6e0'][i % 4], -2.2 + i * 0.54, 2.46, 0.16, 0.36, 0.2, 0.26);
   }
+  await breath();
   {
     const [x, z] = lerp(A, F, 0.52),
       r = Math.atan2(-(F[1] - A[1]), F[0] - A[0]) + PI,
@@ -417,6 +426,7 @@ export default async function (ctx, { T, PLAN }) {
         b.box(['#2b2d2f', '#7a4a2f', '#3f5f8c', '#2b2d2f'][i], -0.7 + i * 0.42 + q, 0.02, 0.02, 0.09, 0.1, 0.27);
     G.locker = { p, r };
   }
+  await breath();
   const gogAt = [];
   {
     const p = G.at(12, -3.5, -PI / 2);
@@ -448,6 +458,7 @@ export default async function (ctx, { T, PLAN }) {
       .pic('tablet', 0, 1.27, -0.02, 0.47, 0.31);
     k.solid(0, 0, 0.6, 0.6, 1.3);
   }
+  await breath();
   // --- metal bay along the west wall, benches with station signs
   const wp = (t, d, r = 0) => G.at(...west(t, d), wr + r),
     hang = (p, id, w = 1.6) => {
@@ -490,6 +501,7 @@ export default async function (ctx, { T, PLAN }) {
     [25, 'a4a'],
   ])
     wp(t, 0.11).pic(id, 0, 2, 0, 0.36, 0.46);
+  await breath();
   wp(25.8, 0.11)
     .pic('hose', 0, 1.5, 0, 0.7, 0.27)
     .rod(COL.red, 0, 1, 0.12, 0.3, 0.16, 'z', 18)
@@ -649,6 +661,7 @@ export default async function (ctx, { T, PLAN }) {
       .cyl('#c3c9cb', 0, 2.4, 0, 0.12, 0.6);
     d.solid(0, 0, 0.8, 0.8, 2.5);
   }
+  await breath();
   // --- CNC room
   {
     const p = G.at(39.6, -15.7);
@@ -787,6 +800,7 @@ export default async function (ctx, { T, PLAN }) {
         );
     }
   }
+  await breath();
   // --- the open middle: a plywood canoe on trestles, a trolley, group work
   {
     const b = G.at(13.6, -19.4, 0.12);
@@ -863,6 +877,7 @@ export default async function (ctx, { T, PLAN }) {
     for (let i = 0; i < 6; i++) c2.box(i % 2 ? COL.mdf : COL.ply, 0, 0.29 + i * 0.03, 0.05, 0.7 - i * 0.03, 0.026, 1, i * 0.05);
     c2.solid(0, 0, 0.8, 1.3, 1);
   }
+  await breath();
   // --- robot cell in the east end
   {
     const p = G.at(58.6, -8.4);
@@ -893,6 +908,7 @@ export default async function (ctx, { T, PLAN }) {
     for (let i = 0; i < 7; i++) p.box('#c9826a', 0, 0.54 + i * 0.07, 1.1, 0.9 - (i % 2) * 0.1, 0.06, 0.12, i * 0.09);
     K.cabinet(G.at(63.6, -11.6, -0.5), COL.blue);
   }
+  await breath();
   {
     const p = G.at(16.9, -6.9, 0);
     p.pic('up', 0, 2.55, 0.02, 1.7, 0.42)
@@ -931,6 +947,7 @@ export default async function (ctx, { T, PLAN }) {
     [-9.2, 0.07],
   ])
     U.B.add(new T.CylinderGeometry(r, r, 46, 10), '#383c3e', 40, 3.55, z, 0, 0, PI / 2);
+  await breath();
   U.glazing(F, [gx[0], 0], [], { h: H2 });
   U.glazing([gx[1], 0], E1, [], { h: H2 });
   U.glazing(A, F, [], { h: H2 });
@@ -967,6 +984,7 @@ export default async function (ctx, { T, PLAN }) {
       { h: H2 },
     ),
     n2 = U.wall([18, zN], [53, zN], [], { h: H2 });
+  await breath();
   U.wall([18, zN], [18, zS], [['door', 2, 4.6]], { h: H2 });
   U.wall([53, zN], [53, zS], [['win', 2, 5]], { h: H2 });
   const mid2 = U.wall([36.6, zN], [36.6, zS], [['door', 4.4, 6.6]], { h: H2 });
@@ -999,6 +1017,7 @@ export default async function (ctx, { T, PLAN }) {
     .pic('stn4', 1.2, 2.72, 0.11, 0.5, 0.2)
     .pic('stn5', 4, 2.72, 0.11, 0.5, 0.2)
     .pic('stn6', 6.6, 2.72, 0.11, 0.5, 0.2);
+  await breath();
   for (const q of [4.4, 12, 18.6, 25, 34.2])
     s2.cyl('#c5cacb', q, 1.2, 0.13, 0.016, 1.8, 0.016, 5).box('#e3e4e2', q, 1.05, 0.12, 0.13, 0.17, 0.06);
   U.tape([
@@ -1045,6 +1064,7 @@ export default async function (ctx, { T, PLAN }) {
       q.solid(0, 0, 0.6, 0.6, 0.8);
     }
   }
+  await breath();
   // purple benches like the real ones: drill press, sander, vice, hoses
   K.vice(K.sander(K.drill(K.bench(U.at(19.9, -6.3, PI / 2), 2.2, { stn: 4, paper: 'a4b' }), -0.75), 0.05), 0.85, 0.05);
   K.sander(K.drill(K.bench(U.at(23.4, -6.3, PI / 2), 2.2, { stn: 5, paper: 'a4a' }), -0.75), 0.25);
@@ -1093,6 +1113,7 @@ export default async function (ctx, { T, PLAN }) {
       }
     }
   }
+  await breath();
   // lounge corner
   {
     U.B.box('#8d86b8', 3, 0.022, -5.6, 5.4, 0.012, 4.2);
@@ -1237,6 +1258,7 @@ export default async function (ctx, { T, PLAN }) {
       .pic('a4a', 2.2, 1.7, 0.11, 0.3, 0.42)
       .pic('a4b', 2.6, 1.7, 0.11, 0.3, 0.42);
   }
+  await breath();
   // --- 3D printing
   const mine = { rack: 0, i: 1 };
   [38.3, 40.8, 45.6, 48.1].forEach((x, k) => {
@@ -1283,6 +1305,7 @@ export default async function (ctx, { T, PLAN }) {
       .pic('cad', 0, 1.27, -0.02, 0.47, 0.31);
     k.solid(0, 0, 0.55, 0.5, 1.2);
   }
+  await breath();
   const hero = printers[1];
   printers.splice(1, 1);
   const HQ = !ctx.low,
@@ -1336,6 +1359,7 @@ export default async function (ctx, { T, PLAN }) {
         return b.geo();
       })(),
     );
+  await breath();
   const PM = printers.map(([x, y, z], i) => {
     const col = ['#f0f0ec', '#e8762c', '#2f6db4', '#86b94a', '#c2352b', '#e6e0cf'][(i * 5) % 6];
     return {
@@ -1484,6 +1508,7 @@ export default async function (ctx, { T, PLAN }) {
     }
     ctx.rbox(...W(48.5, -23.4), 3.6, 1, r0, Y2, Y2 + 0.5);
   }
+  await breath();
   // --- training corner in the east end
   {
     const w = U.at(65.4, -8.7, -PI / 2 - 0.3);
@@ -1529,6 +1554,7 @@ export default async function (ctx, { T, PLAN }) {
       q = (q * q + 7919) % 99991;
       return q % 100 < (h > 11 && h < 19 ? 84 : 55) ? names[Math.floor(q / 100) % 10] : null;
     };
+  await breath();
   const bt = canvas(768, 432, () => 0),
     bg = bt.image.getContext('2d');
   function drawSlots(S, h) {
@@ -1612,6 +1638,7 @@ export default async function (ctx, { T, PLAN }) {
   tube(stair, Rh, 4.08, Y2 + 0.045, '#e9e8e2');
   tube(uB, Rh + 0.01, Y2 + 0.05, Y2 + 3.1, '#c4c3bc');
   uB.add(new T.CircleGeometry(Rh + 0.02, 32), '#6d7071', SC[0], Y2 + 3.1, SC[1], 0, PI / 2);
+  await breath();
   tube(dB, Rh + 0.01, 0.04, 4.1, '#989a97');
   dB.add(new T.CircleGeometry(Rh + 0.02, 32), COL.floor, SC[0], 0.042, SC[1], 0, -PI / 2);
   const flat = new T.MeshBasicMaterial({ vertexColors: true }),
@@ -1649,6 +1676,7 @@ export default async function (ctx, { T, PLAN }) {
       const [X, Z] = W(x, z);
       ctx.lamp(X, y + 2.95, Z, 19, 15, '#fff4e2', 1);
     }
+  await breath();
   {
     const f = wy(pt(a0 - 0.35, 1.5), 0),
       t = wy(pt(land[0] + 0.55, 2.9), Y2);
@@ -1718,6 +1746,7 @@ export default async function (ctx, { T, PLAN }) {
     halt: {},
     SC,
   };
+  await breath();
   ctx.update((dt, t, P, S) => {
     if (gs.visible) {
       up.visible = !g2.visible;
@@ -1769,6 +1798,7 @@ export default async function (ctx, { T, PLAN }) {
         drawSlots(S, h);
     }
   });
+  await breath();
   (ctx.onNight ??= []).push((n, h) => {
     const off = h >= 22.5 || h < 7.5;
     g1.children.forEach((m) => {

@@ -261,11 +261,14 @@ const rest = (async () => {
     await new Promise((r) => setTimeout(r, M.titleOn ? 60 : 450));
     const H = (M.held = new Set());
     holds.add(H);
+    M.upTo = ctx.updates.length;
     try {
       await make(m);
     } finally {
       M.held = null;
+      M.upTo = undefined;
     }
+    await pic.presort(H, ctx.breath);
     pic.adopt(m !== LATER.at(-1));
     /* into the picture bit by bit: each thing's numbers go to the graphics card when it is first drawn, and that takes time too */ shown.push(
       ready(H)

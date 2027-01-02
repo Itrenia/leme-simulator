@@ -8,6 +8,7 @@ export const M = {
   next: undefined, // stage
   built: undefined, // loading
   held: undefined, // loading
+  upTo: undefined, // start: while a room is being built, only so many of ctx.updates run
   inFrame: undefined, // loading
   loading: undefined, // loading
   envAt: undefined, // light

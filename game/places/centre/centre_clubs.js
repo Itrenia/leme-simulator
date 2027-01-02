@@ -1472,7 +1472,6 @@ export function clubs(ctx, { G, stall, banner, snd, mat, shiny, RY }) {
               m.position.y += q.v * dt;
               if (m.position.y < P.y - 0.2) {
                 q.live = true;
-                q.from = q.from;
                 q.t0 = Math.max(st.t + 0.5, ...Q.filter((o) => o !== q && o.live).map((o) => o.t0 + st.T / st.balls));
               }
             }

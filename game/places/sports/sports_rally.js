@@ -394,6 +394,7 @@ export function badminton(ctx, Q) {
   );
   addEventListener('keydown', (e) => S?.keys.add(e.code));
   addEventListener('keyup', (e) => S?.keys.delete(e.code));
+  addEventListener('blur', () => S?.keys.clear());
   ctx.update((dt, t, P) => {
     const f = her.body;
     if (f?.p) {

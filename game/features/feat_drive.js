@@ -89,6 +89,7 @@ export default function (G) {
         }
       },
       ku = (e) => keys.delete(e.code),
+      away = () => keys.clear(), // no keyup comes while another window is in front
       pd = (e) => {
         if (e.target.closest?.('button,.u-head')) return;
         aim = { id: e.pointerId, x0: e.clientX, s0: x };
@@ -101,6 +102,7 @@ export default function (G) {
       };
     addEventListener('keydown', kd, true);
     addEventListener('keyup', ku, true);
+    addEventListener('blur', away);
     addEventListener('pointerdown', pd);
     addEventListener('pointermove', pm);
     addEventListener('pointerup', pu);
@@ -435,6 +437,7 @@ export default function (G) {
     } finally {
       removeEventListener('keydown', kd, true);
       removeEventListener('keyup', ku, true);
+      removeEventListener('blur', away);
       removeEventListener('pointerdown', pd);
       removeEventListener('pointermove', pm);
       removeEventListener('pointerup', pu);

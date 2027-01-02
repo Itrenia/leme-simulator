@@ -63,6 +63,7 @@ async function build(ctx, { T, PLAN }) {
       '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nif(color.g<.99) vColor.rgb=color.rgb;\n#endif',
     );
   };
+  await ctx.breath?.();
   M.fig.customProgramCacheKey = () => 'classroom-fig';
   M.paint.emissive.set('#c9b597');
   (ctx.onNight ??= []).push((n) => {
@@ -116,6 +117,7 @@ async function build(ctx, { T, PLAN }) {
       if (cls) classFolk.push([q, [...q.hours]]);
       return q;
     };
+  await ctx.breath?.();
   const room = (name, x, y, z, near = 45) => {
     const g = new T.Group();
     g.name = name;
@@ -149,6 +151,7 @@ async function build(ctx, { T, PLAN }) {
     return b.geo();
   })();
   const panG = new Build().surface('fabric').rbox('#ffffff', 0, -0.045, 0.2, 0.47, 0.085, 0.4, 0.0119).geo();
+  await ctx.breath?.();
   // the audience: people of people_old.js, drawn the way the campus crowd is (dress_crowd_body.js). Both rooms are ONE draw call, bent on the graphics card.
   // The few who sit next to you are swapped for the real person of the same look in the same pose, so faces and hands are whole from close by.
   const lapG = (() => {

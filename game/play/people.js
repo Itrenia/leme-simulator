@@ -10,14 +10,17 @@ import { folk, CATS } from './nearby.js';
 import { folkLimp, folkHome } from './touch.js';
 
 function tick(dt) {
-  for (const f of [...ctx.updates])
+  for (const f of ctx.updates.slice(0, M.upTo ?? undefined))
+    // not those of a room that is half built
     try {
       f(dt, U.time.value, P, M.S);
     } catch (e) {
       console.error('update:', e.stack ?? e);
       ctx.updates.splice(ctx.updates.indexOf(f), 1);
+      if (M.upTo) M.upTo--;
     }
 } // one broken thing must not stop the game
+let queue = [];
 function others(dt) {
   const h = M.S.min / 60,
     cx = camera.position.x,
@@ -28,8 +31,8 @@ function others(dt) {
     const want = folk
       .filter((f) => h >= f.o.hours[0] && h < f.o.hours[1] && Math.abs(f.y - P.y) < 6)
       .map((f) => [Math.hypot(f.x - P.x, f.z - P.z), f])
-      .filter((q) => q[0] < 46)
-      .sort((a, b) => a[0] - b[0])
+      .filter((q) => q[0] < (q[1].p ? 50 : 46))
+      .sort((a, b) => a[0] - b[0] + (b[1].p ? 2 : 0) - (a[1].p ? 2 : 0)) // who is there stays a little longer: nobody flickers at the edge
       .filter(
         (
           (n) => (q) =>
@@ -38,17 +41,7 @@ function others(dt) {
       )
       .map((q) => q[1]);
     /* the crowd's own few (dress_crowd.js) do not take a place from the cast */ for (const f of folk) {
-      const on = want.includes(f);
-      if (on && !f.p) {
-        f.p = person(f.o.look);
-        f.p.g.position.set(f.x, f.y + 0.03, f.z);
-        f.p.g.rotation.y = f.h;
-        f.p.g.userData.live = true;
-        if (low) f.p.g.traverse((m) => (m.castShadow = false));
-        f.p.pose = f.o.pose;
-        f.p.sit = ['sit', 'type', 'sleep'].includes(f.o.pose);
-        scene.add(f.p.g);
-      } else if (!on && f.p) {
+      if (!want.includes(f) && f.p) {
         const q = f.home ?? (f.p.limp ? f.from : null);
         if (q) {
           f.x = q.x;
@@ -63,6 +56,19 @@ function others(dt) {
         f.p = null;
       }
     }
+    queue = want.filter((f) => !f.p);
+  }
+  // one body a frame, the nearest first: a body takes about 5 ms to make
+  const f = queue.shift();
+  if (f && !f.p) {
+    f.p = person(f.o.look);
+    f.p.g.position.set(f.x, f.y + 0.03, f.z);
+    f.p.g.rotation.y = f.h;
+    f.p.g.userData.live = true;
+    if (low) f.p.g.traverse((m) => (m.castShadow = false));
+    f.p.pose = f.o.pose;
+    f.p.sit = ['sit', 'type', 'sleep'].includes(f.o.pose);
+    scene.add(f.p.g);
   }
   for (const f of folk) {
     if (!f.p || folkLimp(f, dt)) continue;

@@ -64,7 +64,8 @@ if (process.argv.includes('--list')) {
   console.log('more:', [...seen].filter((f) => !had.includes(f)).join(' '), '\nless:', had.filter((f) => !seen.has(f)).join(' '));
   process.exit();
 }
-for (const m of page2.matchAll(/(?:href|src)="([^":#]+)"/g)) if (!fs.existsSync(path.join(game, m[1]))) throw new Error(`index.html asks for ${m[1]}, which does not exist`);
+for (const m of page2.matchAll(/(?:href|src)="([^":#]+)"/g))
+  if (!fs.existsSync(path.join(game, m[1]))) throw new Error(`index.html asks for ${m[1]}, which does not exist`);
 const was = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
 if (was === text && page === page2) console.log('game/index.js is up to date');
 else if (process.argv.includes('--check')) {

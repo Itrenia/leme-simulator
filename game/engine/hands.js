@@ -1,5 +1,6 @@
 // Things are handled, not pressed. ctx.thing slot hinge slider knob button surface pushable seat pour. How to use them: docs/HANDS.md
 // Everything is found through a grid, asleep until touched, and drawn by its own mesh. Rigid bodies: hands_phys.js. Sounds: hands_sound.js.
+import { twin } from './kit.js';
 import * as T from './three.module.min.js';
 import { Body, collide, step, GAP } from './hands_phys.js';
 import { createSounds, STUFF } from './hands_sound.js';
@@ -369,7 +370,7 @@ export function attach(ctx) {
       if (i[0].instanceColor) {
         const c = new T.Color();
         i[0].getColorAt(i[1], c);
-        m.material = i[0].material.clone();
+        m.material = twin(i[0].material);
         m.material.color?.multiply(c);
       }
       i[0].updateWorldMatrix(true, false);

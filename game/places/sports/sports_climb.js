@@ -229,7 +229,6 @@ export function climbing(ctx, Q) {
           : holds[S.h[0]].y < holds[S.h[1]].y
             ? 0
             : 1;
-    if (S.flip) j = j;
     if (!can(i, j)) j = 1 - j;
     if (!can(i, j)) {
       S.api.sfx('tick');

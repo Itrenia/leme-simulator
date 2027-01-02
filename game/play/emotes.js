@@ -83,7 +83,7 @@ function dancing(dt, moved) {
       const t = M.ac.currentTime + 0.02,
         b = 60 / d.bpm,
         k = DANCES.indexOf(d),
-        root = [110, 98, 123.5, 87.3, 103.8, 116.5, 92.5, 130.8][k],
+        root = [110, 98, 123.5, 87.3, 103.8, 116.5, 92.5, 130.8][k % 8],
         st = [0, 0, 3, 5, 7, 5, 3, 10][(n + k) % 8];
       tone(120, t, 0.16, 0.22, 'sine', 42);
       if (n % 2) noise(t, 0.09, 0.09, 1900, 0.8);

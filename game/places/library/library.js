@@ -40,6 +40,7 @@ export default async function (ctx, { T, PLAN }) {
       return [g.attributes.position.array, g.attributes.normal.array];
     })(),
     col = new T.Color();
+  await breath();
   const box = (c, x, y, z, w, h, d, ry = 0, b = S) => {
     if (!low3 && b !== L && Math.min(w, h, d) > 0.014 && Math.max(w, h, d) < 7) {
       b.box(c, x, y, z, w, h, d, ry);
@@ -121,6 +122,7 @@ export default async function (ctx, { T, PLAN }) {
       return m;
     }
   }
+  await breath();
   const A = new Flat(),
     pic = (rect, x, y, z, w, h, hd, tilt) => A.quad(x, y, z, w, h, hd, rect, 1024, 1024, tilt),
     fpic = (f, rect, u, y, v, w, h, dh = 0, tilt = 0) => {
@@ -152,6 +154,7 @@ export default async function (ctx, { T, PLAN }) {
       const i = SIGNS.indexOf(n);
       return [(i % 4) * 256 + 2, 514 + Math.floor(i / 4) * 64, 252, 60];
     };
+  await breath();
   const PAL = [
     ['#b8452f', '#e2b13c', '#2f6f8f', '#e9e4d8', '#3d7a52', '#d97b35', '#7d3f63', '#232a33'],
     ['#17191d', '#1f2329', '#22262b', '#2c3239', '#17191d', '#3b2b2b'],
@@ -301,6 +304,7 @@ export default async function (ctx, { T, PLAN }) {
       }
     }
   });
+  await breath();
   const books = (row, w) => [R(0, 1000 - w * 235), row * 64 + 0.5, w * 235, 63],
     mag = (i) => [(i % 10) * 102, 384, 100, 128],
     spread = (i) => [(i % 4) * 256 + 2, 770 + (i > 3 ? 128 : 0), 252, 124];
@@ -345,6 +349,7 @@ export default async function (ctx, { T, PLAN }) {
     g.fillRect(0, 0, 128, 128);
     g.fillRect(128, 128, 128, 128);
   });
+  await breath();
   carpetT.wrapS = carpetT.wrapT = T.RepeatWrapping;
   carpetT.repeat.set(0.5, 0.5);
   carpetT.rotation = RN;
@@ -371,6 +376,7 @@ export default async function (ctx, { T, PLAN }) {
       g.fillRect(0, r * 32, 512, 1.2);
     }
   });
+  await breath();
   woodT.wrapS = woodT.wrapT = T.RepeatWrapping;
   woodT.repeat.set(1 / 3, 1 / 2.4);
   woodT.rotation = 0.6;
@@ -395,6 +401,7 @@ export default async function (ctx, { T, PLAN }) {
     );
   carpet.position.y = F0;
   carpet.receiveShadow = true;
+  await breath();
   G.add(carpet);
   const wood = new T.Mesh(
     flat(
@@ -436,6 +443,7 @@ export default async function (ctx, { T, PLAN }) {
     },
     lean = (y) => y * 0.13,
     OUT = [-0.8, 0.6];
+  await breath();
   {
     const P = all[0].toNonIndexed().attributes.position;
     for (let i = 0; i < P.count; i += 3) face('#dedbd3', ...[0, 1, 2].map((k) => V(P.getX(i + k), LOWC, P.getZ(i + k))));
@@ -517,6 +525,7 @@ export default async function (ctx, { T, PLAN }) {
       );
     }
   }
+  await breath();
   for (const [x, y] of [
     [640, 452],
     [700, 458],
@@ -559,6 +568,7 @@ export default async function (ctx, { T, PLAN }) {
     S.cyl('#8d8c88', X, F0, Z, 0.475, 0.1, 0.475, 20);
     ctx.disc(X, Z, 0.48, 0, 4);
   }
+  await breath();
 
   // ---- glass: the slanted diagonal is mine, plus slim frames inside the outer skin
   const GL = [],
@@ -633,6 +643,7 @@ export default async function (ctx, { T, PLAN }) {
       ctx.wall(p[0], p[1], q[0], q[1], 0.3, 0, 5);
     });
   }
+  await breath();
   // outer edges: thin leaning frames 0.25 m inside, a gap for the door in the north-east corner
   const edge = (p, q, gap) => {
     const a = C(...p),
@@ -732,6 +743,7 @@ export default async function (ctx, { T, PLAN }) {
       fbox(D, WHITE, mid + 0.3, 0.95, -0.8, 3.1, 0.04, 0.08);
     }
   }
+  await breath();
 
   // ---- the lift core: closed white blocks with the lobby left open in the middle
   const K = frame(1020, 672, RE);
@@ -775,6 +787,7 @@ export default async function (ctx, { T, PLAN }) {
     },
     BK = makeBooks(ctx, books3, warm),
     SHOW = [];
+  await breath();
   G.add(books3);
   const BH = [0.12, 0.53, 0.94, 1.35, 1.76];
   function tall(px, py, Rm, dep, a0, a1, rows, subs, both = true) {
@@ -1069,6 +1082,7 @@ export default async function (ctx, { T, PLAN }) {
     fpic(ST, sgn('LEVEL 2  SILENT'), 0, 0.405, -0.365, 0.95, 0.24, PI);
     fsolid(ST, 0, -0.3, 2.1, 0.5, 0, 1.2);
   }
+  await breath();
 
   // ---- enquiry desk, returns, kiosk, scanner
   const [EX, EZ] = C(946, 520);
@@ -1096,6 +1110,7 @@ export default async function (ctx, { T, PLAN }) {
     pic(sgn('ENQUIRIES'), EX - 1.5 + Math.sin(h) * 0.03, 2.85, EZ - 1.6 + Math.cos(h) * 0.03, 2, 0.46, h);
   for (const s of [-1, 1])
     S.bar(STEEL, V(EX - 1.5 + s * 0.7, 3.05, EZ - 1.6 - s * 0.65), V(EX - 1.5 + s * 0.7, LOWC, EZ - 1.6 - s * 0.65), 0.012, 4);
+  await breath();
   const W = { r: K.r - PI / 2, at: (u, v) => K.at(-6.65 - v, u) }; // the west face of the core: u runs south, v comes out of the wall
   const dyn = new Flat(),
     DY = {},
@@ -1120,6 +1135,7 @@ export default async function (ctx, { T, PLAN }) {
   }
   fpic(W, sgn('SELF CHECK'), 0.7, 2.05, 0.05, 1.5, 0.35);
   dynQ('kiosk', [0, 256, 256, 180], W, 0.1, 1.48, 0.25, 0.46, 0.32);
+  await breath();
   dynQ('kiosk', [0, 256, 256, 180], W, 1.3, 1.48, 0.25, 0.46, 0.32);
   fbox(W, WHITE, 4.0, F0, 0.4, 2.4, 0.86, 0.75);
   fbox(W, BIRCH, 4.0, 0.91, 0.4, 2.46, 0.04, 0.8);
@@ -1178,6 +1194,7 @@ export default async function (ctx, { T, PLAN }) {
     for (const u of [-3.7, 0.2, 3.7])
       (fbox(B, '#6f6b63', u, LOWC - 0.3, 0.05, 1.4, 0.1, 0.08), fbox(B, '#fff1d8', u, LOWC - 0.31, 0.06, 1.3, 0.012, 0.05, 0, L));
   }
+  await breath();
   // a round bench at one column, stools in the open carpet
   {
     const [x, z] = C(737, 970);
@@ -1204,6 +1221,7 @@ export default async function (ctx, { T, PLAN }) {
   // west wall of the south wing: the magnetic word wall
   const WW = frame(601, 1015, RS + PI / 2 + 0.05);
   fbox(WW, WHITE, 0, F0, -0.02, 12.2, LOWC - F0, 0.2);
+  await breath();
   fsolid(WW, 0, -0.1, 12.4, 0.35, 0, LOWC, true);
   fbox(WW, '#3d464b', 0.4, 0.75, 0.1, 5.2, 1.95, 0.04);
   fpic(WW, sgn('WORD WALL'), 0.4, 3.0, 0.1, 1.5, 0.35);
@@ -1247,6 +1265,7 @@ export default async function (ctx, { T, PLAN }) {
     s2 = set(604, 527, 1.0, [0, 1, 1]),
     s3 = set(560, 570, 0.4, [1, 0, 1]),
     s4 = set(700, 590, 0.9, [0, 1, 0, 1]);
+  await breath();
   set(715, 500, 0.3, [1, 0, 1]);
   set(815, 745, 0.7, [0, 1, 1, 0]);
   set(735, 755, 1.7, [1, 0, 1]);
@@ -1356,6 +1375,7 @@ export default async function (ctx, { T, PLAN }) {
     const [x, z] = C(828, 398);
     pic(sgn('ARCHITECTURE  NA'), x, 3.05, z + (h ? -0.03 : 0.03), 2.6, 0.6, h);
   }
+  await breath();
   {
     const [x, z] = C(828, 398);
     for (const s of [-1, 1]) S.bar(STEEL, V(x + s, 3.3, z), V(x + s, LOWC, z), 0.012, 4);
@@ -1409,6 +1429,7 @@ export default async function (ctx, { T, PLAN }) {
       }
       return [X, Z];
     });
+  await breath();
   {
     const f = frame(1140, 476, RE - PI / 2);
     fbox(f, WHITE, 0, 0.5, -0.05, 3.4, 1.7, 0.08);
@@ -1433,6 +1454,7 @@ export default async function (ctx, { T, PLAN }) {
   {
     ctx.disc(RX, RZ, 0.5, 0, 1.1);
   }
+  await breath();
   const [TX, TZ] = C(1010, 432);
   {
     S.cyl('#8f8d88', TX, F0, TZ, 0.5, 0.22, 0.5, 24);
@@ -1467,6 +1489,7 @@ export default async function (ctx, { T, PLAN }) {
     fbox(f, '#fff5e4', 0, LOWC - 0.045, 0, l, 0.03, 0.1, 0, L);
     fbox(f, '#6f6b63', 0, LOWC - 0.02, 0.22, l + 0.6, 0.015, 0.12);
   }
+  await breath();
 
   // ---- instanced seats
   const seatM = painted({ roughness: 0.9 }, 0.12),
@@ -1498,6 +1521,7 @@ export default async function (ctx, { T, PLAN }) {
       easyM.setMatrixAt(i, dm.matrix);
       easyM.instanceMatrix.needsUpdate = true;
     };
+  await breath();
   chairs.forEach((c, i) => {
     setChair(i);
     easyM.setColorAt(i, col.set(c.c));
@@ -1524,6 +1548,7 @@ export default async function (ctx, { T, PLAN }) {
     dm.updateMatrix();
     stM.setMatrixAt(i, dm.matrix);
   });
+  await breath();
   stM.castShadow = stM.receiveShadow = true;
   stM.frustumCulled = false;
   G.add(stM);
@@ -1620,6 +1645,7 @@ export default async function (ctx, { T, PLAN }) {
     m.renderOrder = 3;
     G.add(m);
   }
+  await breath();
   BK.build();
   await breath();
   (ctx.onNight ??= []).push((n) => {
@@ -1725,6 +1751,7 @@ export default async function (ctx, { T, PLAN }) {
     const [X, Z] = C(x, y);
     ctx.lamp(X, h, Z, p, r, '#ffe3bb', 0.75);
   }
+  await breath();
   const mid = C(740, 650);
   ctx.room(G, mid[0], 0, mid[1], 62, 9);
 
@@ -1777,6 +1804,7 @@ export default async function (ctx, { T, PLAN }) {
       out: [outside[0], outside[1], 2.2],
       newAt: [N, F0],
     };
+  await breath();
   LIBRARY_HANDS(ctx, k);
   await breath();
 
@@ -1855,6 +1883,7 @@ export default async function (ctx, { T, PLAN }) {
         );
     },
   });
+  await breath();
   {
     const [x, z] = FT.at(-0.45, -0.85);
     ctx.person({
@@ -1904,6 +1933,7 @@ export default async function (ctx, { T, PLAN }) {
       },
     });
   }
+  await breath();
   const dr = (u, v, h, o) => {
     const [x, z] = D.at(2.2 + u, v);
     return { at: [x, F0, z], h: D.r + h, seat: 0.47, pose: 'sit', ...o };
@@ -1935,6 +1965,7 @@ export default async function (ctx, { T, PLAN }) {
       ],
     }),
   );
+  await breath();
   ctx.person(
     dr(0.95, 2.07, PI, {
       look: 16,
@@ -1964,6 +1995,7 @@ export default async function (ctx, { T, PLAN }) {
       ],
     }),
   );
+  await breath();
   ctx.person(
     atT(T1, -2.9, 1, {
       look: 21,
@@ -2016,6 +2048,7 @@ export default async function (ctx, { T, PLAN }) {
       },
     }),
   );
+  await breath();
   const beat = [
     [870, 700],
     [872, 850],
@@ -2047,6 +2080,7 @@ export default async function (ctx, { T, PLAN }) {
       'Never mind, study. I walk around you.',
     ],
   });
+  await breath();
   ctx.person({
     ...(() => {
       const [x, z] = C(790, 432);
@@ -2076,6 +2110,7 @@ export default async function (ctx, { T, PLAN }) {
       ],
     }),
   );
+  await breath();
   ctx.person(
     atT(T2, 1.4, -1, {
       look: 13,
@@ -2113,6 +2148,7 @@ export default async function (ctx, { T, PLAN }) {
       ],
     }),
   );
+  await breath();
   ctx.person(
     sitAt(w1[1], {
       look: 7,

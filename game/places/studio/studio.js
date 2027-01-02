@@ -58,6 +58,7 @@ async function build(ctx, { T, PLAN }) {
       m.customProgramCacheKey = () => key + 'fill';
       return m;
     };
+  await ctx.breath?.();
   const mat = own(painted({ roughness: 0.78 }, 0.7)),
     mv = new Movers(own(painted({ roughness: 0.6, vertexColors: false }, 0)));
   const top = (x, z, w, d, h = TOP) => {
@@ -106,6 +107,7 @@ async function build(ctx, { T, PLAN }) {
     gB = toS(gp[2]),
     glassK = (gB[1] - gA[1]) / (gB[0] - gA[0]),
     glassA = gA[1] + (1.94 - gA[0]) * glassK;
+  await ctx.breath?.();
 
   const boards = [],
     roll = (w, h, f, k, o) => {
@@ -837,6 +839,7 @@ async function build(ctx, { T, PLAN }) {
     mark('aisle3', 21.0, -10.4);
     spotAt.seat = SEAT;
   });
+  await ctx.breath?.();
   // things on particular desks: your ruler, the render bar
   function deskAt(id, fn) {
     const o = { ...F };
@@ -1261,6 +1264,7 @@ async function build(ctx, { T, PLAN }) {
     mark('walk1', -74, -10.4);
     mark('walk2', -28, -10.3);
   });
+  await ctx.breath?.();
 
   // ================================================================ meshes
   const N0 = (x) => -38.49 - (x + 68.73) * Math.tan(SR);
@@ -1306,6 +1310,7 @@ async function build(ctx, { T, PLAN }) {
   add(fl.geo(), own(painted({ map: ft, roughness: 0.5 }, 0.5)));
   add(a.geo(), pm(aT));
   add(q.geo(), pm(bT));
+  await ctx.breath?.();
   const pc = pm(cT),
     pcv = pm(cT, { vertexColors: true, color: '#fff', roughness: 0.75 });
   add(c.geo(), pc);
@@ -1334,6 +1339,7 @@ async function build(ctx, { T, PLAN }) {
       lf.visible = zones[5].visible;
     });
   }
+  await ctx.breath?.();
   (ctx.onNight ??= []).push((n) => {
     mg.mat.color.setScalar(1.55 - n * 0.1);
     fill.value = 0.03 + n * 0.24;

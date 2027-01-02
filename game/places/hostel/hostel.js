@@ -911,11 +911,12 @@ export default function (ctx, { T, PLAN }) {
     text: 'Check the poles for your shirt',
     act: async (api) => {
       api.sfx('tick');
-      if (api.flag('shirt') === api.S.day) {
+      const today = api.S.week * 10 + api.S.day;
+      if (api.flag('shirt') === today) {
         api.toast('Still there: one orange towel, eleven black T-shirts.');
         return;
       }
-      api.flag('shirt', api.S.day);
+      api.flag('shirt', today);
       const a = await api.ask('Laundry pole', 'Eleven black T-shirts. All ASD. One of them is yours.', [
         ['Smell them', 0],
         ['Leave it', 1],

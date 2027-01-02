@@ -149,8 +149,9 @@ const _s = new T.Sphere(),
   _m = new T.Matrix4(),
   _v = new T.Vector3(),
   _f = new T.Frustum();
-class Cells {
-  constructor(mesh, size) {
+/** The slow part of Cells: which triangle goes in which cell. Yields now and then, so that it can be spread over many frames. */
+function* sorting(mesh, size) {
+  {
     const g = mesh.geometry,
       p = g.attributes.position,
       ix = g.index,
@@ -160,7 +161,9 @@ class Cells {
       K = STEPS.length,
       I = (i) => (ix ? ix.getX(i) : i);
     g.boundingSphere ?? g.computeBoundingSphere();
+    yield;
     for (let i = 0; i < n; i++) {
+      if (i % 4096 === 4095) yield;
       const a = I(i * 3),
         b = I(i * 3 + 1),
         c = I(i * 3 + 2),
@@ -195,10 +198,10 @@ class Cells {
         if (z > B[5]) B[5] = z;
       }
     }
-    this.cells = [...ids.values()];
-    const start = new Uint32Array(ids.size * K);
+    const cells = [...ids.values()],
+      start = new Uint32Array(ids.size * K);
     let o = 0;
-    this.cells.forEach((q) => {
+    cells.forEach((q) => {
       for (let k = 0; k < K; k++) {
         q.at[k] = o;
         start[q.id * K + k] = o;
@@ -208,13 +211,30 @@ class Cells {
       q.r = Math.hypot(q.b[3] - q.b[0], q.b[4] - q.b[1], q.b[5] - q.b[2]) / 2;
     });
     const A = p.count < 65536 ? Uint16Array : Uint32Array;
-    this.all = new A(n * 3);
+    const all = new A(n * 3);
     for (let i = 0; i < n; i++) {
+      if (i % 16384 === 16383) yield;
       const w = start[of[i]]++ * 3;
-      this.all[w] = I(i * 3);
-      this.all[w + 1] = I(i * 3 + 1);
-      this.all[w + 2] = I(i * 3 + 2);
+      all[w] = I(i * 3);
+      all[w + 1] = I(i * 3 + 1);
+      all[w + 2] = I(i * 3 + 2);
     }
+    return { cells, all, n, A, index: ix };
+  }
+}
+class Cells {
+  constructor(mesh, size, done) {
+    const g = mesh.geometry;
+    if (!done || done.index !== g.index) {
+      const s = sorting(mesh, size);
+      let q;
+      do q = s.next();
+      while (!q.done);
+      done = q.value;
+    }
+    const { A, n } = done;
+    this.cells = done.cells;
+    this.all = done.all;
     const at = new T.BufferAttribute(new A(this.all), 1);
     at.setUsage(T.DynamicDrawUsage);
     g.setIndex(at);
@@ -827,6 +847,35 @@ export function createGfx({ renderer, scene, camera, ctx }) {
       e.s.instanceMatrix.needsUpdate = true;
     }
   }
+  /** The slow part of adopt(), before it and in small pieces. H: what a room has just added. */
+  const sorted = new WeakMap(),
+    big = (o, tri) => tri > (LOW ? 700 : 3000) && o.geometry.drawRange.count === Infinity && !o.geometry.groups.length && o.parent;
+  me.presort = async (H, breath) => {
+    const inner = new Set(),
+      L = [];
+    for (const r of ctx.rooms) if (H.has(r.group)) r.group.traverse((o) => inner.add(o));
+    for (const h of H)
+      h.traverse(
+        (o) => o.isMesh && !seen.has(o) && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry?.attributes?.position && L.push(o),
+      );
+    for (const o of L) {
+      const g = o.geometry,
+        tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      if (tri < 300 || !still(o) || o.userData.cells) continue;
+      if (!big(o, tri)) g.boundingSphere ?? g.computeBoundingSphere();
+      else
+        for (const s = sorting(o, inner.has(o) ? 7 : 26); ;) {
+          const q = s.next();
+          await breath();
+          if (q.done) {
+            sorted.set(o, q.value);
+            break;
+          }
+        }
+      g.boundingBox ?? g.computeBoundingBox();
+      await breath();
+    }
+  };
   /** Takes over whatever modules have added since the last call: marks what is indoors, sorts big meshes, keeps still things still. Call it before they are drawn for the first time. */
   me.adopt = (more = false) => {
     scene.updateMatrixWorld(true);
@@ -878,8 +927,8 @@ export function createGfx({ renderer, scene, camera, ctx }) {
         }
         return;
       }
-      if (tri > (LOW ? 700 : 3000) && g.drawRange.count === Infinity && !g.groups.length && o.parent && used.get(g) === 1 && still(o)) {
-        const c = new Cells(o, r ? 7 : 26);
+      if (big(o, tri) && used.get(g) === 1 && still(o)) {
+        const c = new Cells(o, r ? 7 : 26, sorted.get(o));
         c.room = r;
         cells.push(c);
         if (LOW) slim(o);
