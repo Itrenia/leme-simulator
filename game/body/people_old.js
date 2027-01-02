@@ -1,5 +1,6 @@
 // Leme, everybody else on campus, the cats, and the paper model you build.
 // A person is ONE skinned mesh (one draw call): lofted tubes with vertex colours, bent by about 20 bones, so joints never open.
+import { cleanLook } from './look.js';
 import { backpat } from './anim_backpat.js';
 import { push, punch, crawl } from './anim_brawl.js';
 import { danceOf } from './dances.js';
@@ -530,7 +531,14 @@ export const OUTFITS = [
   { id: 'scout', name: 'Dunman High Scouts', note: 'Pale green shirt, red scarf with white piping, badges. Falls up to 5 m do not hurt.' },
   { id: 'vest', name: 'Yellow vest', note: 'Puffer vest, office shirt, slacks. Shifts pay 25% more.' },
   { id: 'santa', name: 'Santa hat', note: 'Red hoodie, floppy hat, big pompom. Every wave cheers you up.' },
+  { id: 'own', name: 'My own clothes', note: 'Your pick. No special power, only style.' },
 ];
+/** What the player changed on Leme (look.js). Nobody else gets it: the friends are drawn from LEME0. */
+let MINE = cleanLook();
+export function setLeme(look) {
+  MINE = cleanLook(look);
+  for (const k of [...CACHE.keys()]) if (/leme/.test(k)) CACHE.delete(k);
+}
 const WEAR = {
   studio: {},
   santa: {
@@ -676,7 +684,8 @@ function describe(n, over = {}) {
 }
 function lookOf(style) {
   if (typeof style === 'string' && style.startsWith('leme:')) {
-    const over = { ...ROLE.leme, ...WEAR[style.slice(5)] },
+    const id = style.slice(5),
+      over = { ...ROLE.leme, ...(id === 'own' ? MINE.own : WEAR[id]), ...MINE.face },
       n = lookOf('leme').n;
     return { ...describe(n, over), over };
   }
@@ -692,7 +701,7 @@ function lookOf(style) {
   let n = 0;
   for (const c of String(style)) n = (n * 31 + c.charCodeAt(0)) % 99991;
   if (!role) return { ...describe(n), over: {} };
-  const over = { ...role },
+  const over = { ...role, ...(m[1] === 'leme' && MINE.face) },
     r = random(n + 5),
     pk = (a) => a[Math.floor(r() * a.length)],
     k = m[1];

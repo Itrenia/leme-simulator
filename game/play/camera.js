@@ -20,6 +20,7 @@ function view(dt) {
     camera.lookAt(port ? -20 : -32, port ? 22 : 14, -5);
     return;
   }
+  if (M.decor) return M.decor.view(camera);
   if (M.feat?.view(dt)) return;
   camera.fov = damp(camera.fov, (port ? 78 : 56) + (P.v > 4.5 ? 5 : 0) + (M.next?.fast ?? 0) * 10, 4, dt);
   const ceil = ctx.ceilAt(P.x, P.z, P.y),

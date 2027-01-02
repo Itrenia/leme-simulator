@@ -649,7 +649,7 @@ export const ROOM = {
       [584, 282.5],
       [569, 267.5],
     ]),
-    note: 'Your room and corridor in block 59, level 7. Twin room: two beds, desks, wardrobes, window with a view.',
+    note: 'Your room and corridor in block 59, level 7. One bed, desk, wardrobe, window with a view, and a free half the player furnishes.',
   },
   lounge: {
     y: 0,

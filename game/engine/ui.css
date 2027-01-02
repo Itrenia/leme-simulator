@@ -1690,9 +1690,83 @@ body #hand-tools [data-c]::before {
   transition: width 0.3s;
 }
 
+/* ---------- colours to pick, and the screens where one changes Leme or the room */
+.u-sw {
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+  font-size: var(--t2);
+  font-weight: 750;
+}
+.u-sw > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.u-sw button {
+  width: var(--hit);
+  height: var(--hit);
+  display: grid;
+  place-items: center;
+}
+.u-sw button::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--c, var(--sheet));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.u-sw [data-none='1']::before {
+  background: linear-gradient(135deg, transparent 46%, #b3262e 46% 54%, transparent 54%), var(--sheet);
+}
+.u-sw [aria-pressed='true']::before {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+.u-mine {
+  display: grid;
+  gap: var(--s3);
+  padding-bottom: var(--s2);
+}
+.u-mine .u-seg > div {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
+}
+@media (min-width: 700px) {
+  .u-mine {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s4);
+  }
+}
 /* ---------- wardrobe, map, results */
 .u-ward {
-  width: min(56rem, 100%) !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  width: 100% !important;
+  height: 54dvh;
+  max-height: 54dvh !important;
+}
+.u-ward .u-body {
+  min-height: 0;
+}
+.u-ward .u-body:has(> .u-tabs) {
+  overflow: hidden;
+}
+.u-ward .u-foot {
+  flex-wrap: nowrap;
+}
+.u-ward .u-foot .u-btn {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.u-ward .u-tabs {
+  height: 100%;
+}
+.u-ward .u-page {
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .u-ward .u-list {
   grid-template-columns: 1fr 1fr;
@@ -1703,15 +1777,22 @@ body #hand-tools [data-c]::before {
 .u-ward .u-row small {
   display: none;
 }
-@media (min-width: 760px) {
-  .u-ward .u-list {
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  }
+.u-ward .u-mine {
+  grid-template-columns: 1fr;
 }
-@media (min-width: 760px) and (min-height: 481px) {
-  .u-ward .u-row {
-    align-items: start;
-    padding-block: var(--s3);
+/* wide: the panel stands at the side, and what one changes is next to it */
+@media (min-width: 700px) {
+  .u-ward {
+    position: fixed !important;
+    inset: 12px 12px 12px auto !important;
+    margin: 0 !important;
+    place-self: stretch !important;
+    width: min(29rem, 48vw) !important;
+    height: auto;
+    max-height: none !important;
+  }
+  .u-ward .u-list {
+    grid-template-columns: 1fr;
   }
   .u-ward .u-row small {
     display: block;
@@ -1719,26 +1800,19 @@ body #hand-tools [data-c]::before {
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .u-ward {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto !important;
-    grid-template-areas: 'body foot' !important;
+    inset: 0 0 0 auto !important;
   }
   .u-ward > .u-head {
     display: none;
   }
-  .u-ward .u-list {
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  }
-  .u-ward .u-row {
-    padding: var(--s1) var(--s2);
-    min-height: var(--hit);
+  .u-ward .u-row small {
+    display: none;
   }
   .u-ward .u-body {
-    padding: var(--s3);
-    max-height: 42dvh;
+    padding: var(--s2) var(--s3) 0;
   }
   .u-ward .u-foot {
-    padding: var(--s3) var(--s3) var(--s3) 0;
-    align-content: end;
+    padding: var(--s2) var(--s3);
   }
 }
 .u-map {

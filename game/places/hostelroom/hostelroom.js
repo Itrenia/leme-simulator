@@ -5,6 +5,7 @@ import { Build, painted, slab, foliage, clamp, canvas } from '../../engine/kit.j
 import { art, board } from './hostelroom_art.js';
 import { indoor, cloth } from '../../engine/indoor.js';
 import handsOn from './hostelroom_hands.js';
+import mine from './hostelroom_mine.js';
 import { gain } from '../centre/centre_close.js';
 export const part = { kind: 'place', order: 140, title: 'your room', weight: 4, first: true };
 const V = (x, y, z) => new T.Vector3(x, y, z),
@@ -341,19 +342,11 @@ export default function (ctx, { PLAN }) {
   h.solid(5.27, 4.36, 0.06, 1, 0, 2.1, true);
   h.sheet('tagYou', 7.75, 1.62, 5.005, 0.3, 0.19, PI);
   h.sheet('wbYou', 7.75, 1.3, 5.005, 0.44, 0.32, PI);
-  // two beds, two desks, two wardrobes: left the neat side, right yours
-  for (const s of [-1, 1]) {
-    const X = (d) => (s < 0 ? xl + d : xr - d),
-      me = s > 0,
-      bed = me ? '#2b2e33' : '#5f7f93';
-    (me ? h.box : h.fur)(WOOD, X(0.31), 0.7, 1.15, 0.62, 0.035, 1.4);
+  // your bed, desk and wardrobe. The other half of the room is free: hostelroom_mine.js
+  {
+    const X = (d) => xr - d;
+    h.box(WOOD, X(0.31), 0.7, 1.15, 0.62, 0.035, 1.4);
     h.box(WOOD, X(0.31), F, 1.83, 0.58, 0.66, 0.03);
-    if (!me) h.box(WOOD, X(0.24), F, 0.62, 0.44, 0.66, 0.36);
-    if (!me)
-      for (let i = 0; i < 3; i++) {
-        h.box(PALE, X(0.47), 0.08 + i * 0.205, 0.62, 0.02, 0.19, 0.34);
-        h.box(DARK, X(0.485), 0.17 + i * 0.205, 0.62, 0.012, 0.015, 0.12);
-      }
     for (const y of [1.32, 1.72]) h.box(WOOD, X(0.13), y, 1.15, 0.26, 0.025, 1.4);
     for (const v of [0.46, 1.15, 1.84]) h.box(WOOD, X(0.13), 1.32, v, 0.26, 0.42, 0.02);
     h.box('#e7e4da', X(0.01), 0.76, 1.15, 0.015, 0.55, 1.38);
@@ -362,77 +355,9 @@ export default function (ctx, { PLAN }) {
     h.box(WOOD, X(0.475), F, 1.99, 0.95, 0.86, 0.04);
     h.box(WOOD, X(0.475), F, 3.93, 0.95, 0.4, 0.04);
     h.add(slab(0.9, 1.9, 0.09, 0.19), '#e9e6dc', X(0.475), 0.32, 2.96);
-    // bedding: his is folded, yours has been slept in and left
-    const wave = (x, v) => Math.sin(x * 9 + v * 5) * 0.5 + Math.sin(x * 4 - v * 11 + 1) * 0.35 + Math.sin(x * 17 + v * 13) * 0.2;
-    if (me)
-      cloth(
-        T,
-        h.b,
-        16,
-        18,
-        (u, w) => {
-          const d = -0.03 + u * 1.0,
-            v = 2.86 + w * 1.12 + Math.sin(u * 3.3) * 0.16 - u * 0.12,
-            edge = Math.max(0, d - 0.86),
-            lump =
-              Math.exp(-((u - 0.45) ** 2 * 9 + (w - 0.2) ** 2 * 22)) * 0.15 +
-              Math.exp(-((u - 0.8) ** 2 * 20 + (w - 0.62) ** 2 * 14)) * 0.08;
-          return [
-            X(d - edge * 0.5),
-            0.545 + wave(d, v) * 0.026 + lump - edge * 2.3 - Math.max(0, v - 3.88) * 0.4 + (w < 0.06 ? -0.025 : 0),
-            -v,
-          ];
-        },
-        (u, w) => (w > 0.85 && u < 0.5 ? '#4a4e56' : (Math.floor(w * 18) + Math.floor(u * 16)) % 7 === 0 ? '#343840' : '#2b2f36'),
-      );
-    else
-      cloth(
-        T,
-        h.b,
-        12,
-        14,
-        (u, w) => {
-          const d = -0.02 + u * 0.99,
-            v = 2.62 + w * 1.3,
-            edge = Math.max(0, d - 0.88);
-          return [X(d - edge * 0.45), 0.545 + wave(d, v) * 0.007 + (w < 0.16 ? 0.02 : 0) - edge * 2.6 + (w < 0.02 ? -0.03 : 0), -v];
-        },
-        (u, w) => (w < 0.13 ? '#dfe7ea' : Math.floor(w * 14) % 4 === 0 ? '#6c8ea2' : '#5f7f93'),
-      );
-    if (me) h.add(slab(0.4, 0.5, 0.03, 0.05), '#8c8472', X(0.62), 0.6, 3.62, 0.5);
-    else {
-      h.add(slab(0.44, 0.34, 0.04, 0.05), '#e8e3d6', X(0.46), 0.57, 3.66, 0.05);
-      h.add(slab(0.4, 0.3, 0.04, 0.04), '#d9674a', X(0.46), 0.62, 3.66, 0.1);
-    }
-    const pil = (c, d, y, v, r, tilt = 0) => {
-      const q = new T.SphereGeometry(1, 18, 10),
-        p = q.attributes.position,
-        pw = (t, e) => Math.sign(t) * Math.abs(t) ** e;
-      for (let i = 0; i < p.count; i++) {
-        const x = pw(p.getX(i), 0.62),
-          z = pw(p.getZ(i), 0.62),
-          m = Math.max(Math.abs(x), Math.abs(z));
-        p.setXYZ(
-          i,
-          x * 0.31,
-          p.getY(i) * 0.085 * (1 - 0.55 * m ** 3) +
-            (x * x + z * z) * 0.012 -
-            Math.exp(-(x * x * 5 + z * z * 7)) * (p.getY(i) > 0 ? 0.022 : 0),
-          z * 0.2,
-        );
-      }
-      q.computeVertexNormals();
-      h.add(q, c, X(d), y, v, r, tilt);
-    };
-    if (!me) pil('#f4f3ee', 0.47, 0.585, 2.27, 0.02);
+    h.add(slab(0.4, 0.5, 0.03, 0.05), '#8c8472', X(0.62), 0.6, 3.62, 0.5);
     h.solid(X(0.3), 4.42, 0.6, 0.84, 0, 2.1, true);
-    if (!me) {
-      h.box(WOOD, X(0.29), F, 4.42, 0.58, 2.06, 0.84);
-      for (const v of [4.21, 4.63]) {
-        h.box(PALE, X(0.585), 0.1, v, 0.02, 1.96, 0.4);
-        h.box(DARK, X(0.6), 1.05, v + (v < 4.4 ? 0.15 : -0.15), 0.015, 0.16, 0.02);
-      }
-    } else {
+    {
       for (const v of [4.01, 4.83]) h.box(WOOD, X(0.29), F, v, 0.58, 2.06, 0.025);
       h.box(WOOD, X(0.29), 2.08, 4.42, 0.58, 0.03, 0.84);
       h.box(WOOD, X(0.29), 0.5, 4.42, 0.56, 0.025, 0.82);
@@ -452,33 +377,6 @@ export default function (ctx, { PLAN }) {
       model(h, X(0.3), 2.11, 4.62, 0.2, 5);
     }
   }
-  chair(h, xl + 1.02, 1.15, -PI / 2);
-  // Darren's side
-  h.box(BLACK, xl + 0.2, 0.735, 0.95, 0.16, 0.012, 0.22);
-  h.box(BLACK, xl + 0.17, 0.745, 0.95, 0.03, 0.2, 0.04);
-  h.box(BLACK, xl + 0.16, 0.9, 0.95, 0.02, 0.33, 0.56);
-  h.lit('code', xl + 0.172, 1.065, 0.95, 0.53, 0.3, PI / 2);
-  h.box(BLACK, xl + 0.16, 0.83, 1.5, 0.02, 0.44, 0.27);
-  h.lit('code', xl + 0.172, 1.05, 1.5, 0.25, 0.41, PI / 2);
-  h.box('#e6e6e2', xl + 0.42, 0.735, 0.98, 0.14, 0.025, 0.42);
-  for (let i = 0; i < 4; i++) h.box(i % 2 ? '#6fa7b8' : '#dfd6c5', xl + 0.375 + i * 0.03, 0.76, 0.98, 0.022, 0.008, 0.4);
-  h.box('#3b4046', xl + 0.43, 0.735, 1.32, 0.1, 0.03, 0.06);
-  h.cyl('#d9674a', xl + 0.42, 0.735, 0.6, 0.04, 0.1);
-  for (let i = 0; i < 12; i++)
-    h.box(
-      ['#33506e', '#4f9c93', '#e6b04a', '#e8e3d6', '#9a4a3a'][i % 5],
-      xl + 0.13,
-      1.345,
-      0.52 + i * 0.045,
-      0.17,
-      0.2 + (i % 4) * 0.022,
-      0.04,
-    );
-  plant(h, xl + 0.13, 1.345, 1.55, 0.9);
-  plant(h, xl + 0.13, 1.745, 0.7, 0.9, '#6b7a80');
-  h.box('#e8e3d6', xl + 0.13, 1.745, 1.3, 0.2, 0.14, 0.3);
-  h.sheet('gig', xl + 0.012, 1.6, 2.7, 0.5, 0.69, PI / 2);
-  h.box('#6fa7b8', xl + 0.012, 1.45, 3.4, 0.012, 0.35, 0.5);
   {
     const gx = 5.42,
       gv = 0.62;
@@ -845,7 +743,10 @@ export default function (ctx, { PLAN }) {
   egg.visible = false;
   egg.castShadow = false;
   h.done(45, 9, W / 2, 3.4);
-  handsOn(ctx, { h, xl, xr, F, C, wall, balls: BALLS, roomLamp, parts: { sash, fan, bulb, deskLamp, tube } });
+  const parts = { sash, fan, bulb, deskLamp, tube, lit: { value: '#fff4dd' } };
+  const { curtains } = handsOn(ctx, { h, xr, F, C, wall, balls: BALLS, roomLamp, parts, xl });
+  mine(ctx, { h, xl, xr, F, C, roomLamp, parts, curtains, model, plant });
+  h.spot('myroom', 5.9, 2.5, 'Change your room', (api) => api.room(), { r: 0.9 });
 
   // ---- level 7: things to do
   h.place('sleep', xr - 1.35, 3.15, PI / 2);
@@ -857,14 +758,10 @@ export default function (ctx, { PLAN }) {
     'Your phone is buzzing',
     async (api) => {
       const n = (api.snz = api.snz?.d === today(api.S) ? api.snz : { d: today(api.S), n: 0 });
-      const v = await api.ask(
-        'Alarm 3 of 7',
-        n.n ? `Snooze number ${n.n + 1}. Darren sighs from his side.` : 'It says "GET UP. YOU PROMISED."',
-        [
-          ['Snooze', 1],
-          ['Get up', 0],
-        ],
-      );
+      const v = await api.ask('Alarm 3 of 7', n.n ? `Snooze number ${n.n + 1}. The phone sighs.` : 'It says "GET UP. YOU PROMISED."', [
+        ['Snooze', 1],
+        ['Get up', 0],
+      ]);
       if (v) {
         n.n++;
         await api.fade(() => {
@@ -1148,90 +1045,6 @@ export default function (ctx, { PLAN }) {
 
   // ---- level 7: people
   h.who({
-    x: xl + 1.02,
-    v: 1.15,
-    h: -PI / 2,
-    look: {
-      like: 7,
-      sex: 'm',
-      tone: 1,
-      hair: 'short',
-      top: 'hoodie',
-      topC: '#8b8d90',
-      bottom: 'shorts',
-      shoe: 'slipper',
-      glasses: 'square',
-      bag: null,
-      lanyard: false,
-      cap: null,
-    },
-    pose: 'type',
-    seat: 0.47,
-    name: 'Darren',
-    hours: [7, 10.8],
-    lines: [
-      'Morning. Your alarm rang seven times.',
-      'It works on my machine.',
-      'There is foam in my cereal again.',
-      'You sleep already or you never sleep?',
-      'My side, your side. The tape is there for a reason.',
-    ],
-  });
-  h.who({
-    x: xl + 1.02,
-    v: 1.15,
-    h: -PI / 2,
-    look: {
-      like: 7,
-      sex: 'm',
-      tone: 1,
-      hair: 'short',
-      top: 'hoodie',
-      topC: '#8b8d90',
-      bottom: 'shorts',
-      shoe: 'slipper',
-      glasses: 'square',
-      bag: null,
-      lanyard: false,
-      cap: null,
-    },
-    pose: 'type',
-    seat: 0.47,
-    name: 'Darren',
-    hours: [20, 30],
-    lines: [
-      'Compiling. Do not talk to me. Okay, can talk.',
-      'Why your homework got smell?',
-      'I deploy at 2 am. You glue at 2 am. We are the same.',
-      'If you use spray mount in here I will move out.',
-      'Your model fell down at four. I put it back. Wrongly, I think.',
-    ],
-    talk: async (api) => {
-      const v = await api.ask('Darren', 'Eh. My demo is tomorrow and the login page looks like a tax form. You design people, right?', [
-        ['Give him a grid', 0],
-        ['"Make the logo bigger"', 1],
-        ['Ask him to hold a joint', 2],
-        ['Say goodnight', 3],
-      ]);
-      if (v === 3) return void (await api.ask('Darren', 'Night. I use headphones.'));
-      if (v === 0) {
-        await api.ask('Darren', 'Wait. You just moved everything to the left and now it looks expensive?');
-        if (once(api, 'darren')) {
-          api.fx({ sanity: 7, cash: 2 });
-          api.toast('He pays in canteen money. $2.');
-        }
-      } else if (v === 1) {
-        await api.ask('Darren', 'I made it bigger. It is worse. You did this on purpose.');
-        api.fx({ sanity: 4 });
-      } else {
-        await api.ask('Darren', 'How long must I hold? ... How long? ... I have a degree to finish.');
-        api.pass(12);
-        if (once(api, 'darren')) api.fx({ sanity: 6 });
-        api.sfx('perfect');
-      }
-    },
-  });
-  h.who({
     x: 11.65,
     v: 3.35,
     h: PI / 2,
@@ -1274,7 +1087,7 @@ export default function (ctx, { PLAN }) {
         [
           'Finally somebody says it. More salt. Okay. Tomorrow, 1 am, version nine.',
           'It is Thursday-level sad that this is the best thing. But thank you.',
-          'That is the correct answer. Bring one for Darren.',
+          'That is the correct answer. Take one for breakfast.',
         ][v],
       );
       if (once(api, 'cookie')) {

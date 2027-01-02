@@ -975,6 +975,12 @@ export function createGfx({ renderer, scene, camera, ctx }) {
       (a.isInterleavedBufferAttribute ? a.data : a).onUpload(free);
     }
   };
+  /** Furniture was moved or swapped: its soft patches on the floor again. */
+  me.contacts = () => {
+    patchN = -1;
+    contacts();
+    dirty = true;
+  };
   // ---- what to draw from here
   let tick = 0,
     tickT = 0,

@@ -5,7 +5,6 @@ export const THREADS = {
   stef: ['Stef', 'heart'],
   group: ['Studio group', 'people'],
   ma: ['Ma', 'home'],
-  room: ['Darren, roommate', 'bed'],
   lead: ['Section leader', 'board'],
   work: ['Shifts', 'work'],
   crew: ['Itreniagram', 'people'],
@@ -475,81 +474,6 @@ export const MSG = [
         (E) => {
           E.set('prata', 1);
           E.fx({ sanity: 3 });
-        },
-      ],
-    ],
-  },
-  // ---- Darren
-  {
-    id: 'rm-door',
-    from: 'room',
-    once: 'week',
-    when: (C) => C.day === 0 && C.h > 21,
-    text: 'bro are you coming back tonight or do i lock',
-    a: [
-      ['Coming, do not lock', 'ok. the floor is wet, i mopped. be amazed', (E) => E.pts('darren', 3)],
-      ['Lock. Studio', 'your bed asked about you', (E) => E.pts('darren', 1)],
-      ['What do you mean, floor', 'under your models. we have one', (E) => E.pts('darren', 2)],
-    ],
-  },
-  {
-    id: 'rm-food',
-    from: 'room',
-    once: 'week',
-    when: (C) => C.day === 2 && C.h > 19,
-    text: 'going to supper stretch, want anything',
-    a: [
-      [
-        'Anything hot, please',
-        'egg on your desk when you come back',
-        (E) => {
-          E.set('egg', 1);
-          E.pts('darren', 3);
-          E.fx({ sanity: 4 });
-        },
-      ],
-      [
-        'I pay you back',
-        'you said that in june',
-        (E) => {
-          E.set('egg', 1);
-          E.pts('darren', 2);
-        },
-      ],
-    ],
-  },
-  {
-    id: 'rm-print',
-    from: 'room',
-    once: 'week',
-    when: (C) => C.day === 3 && C.h > 16,
-    text: 'there is a cardboard city on MY desk',
-    a: [
-      ['Sorry! Moving it tonight', 'no hurry. i put my cup in the car park', (E) => E.pts('darren', 4)],
-      ['It is a district', 'the district is on my thermodynamics notes', (E) => E.pts('darren', 1)],
-    ],
-  },
-  {
-    id: 'rm-luck',
-    from: 'room',
-    once: 'week',
-    when: (C) => C.day === 4 && C.h > 7.2 && !C.did('crit'),
-    text: 'i ironed your black shirt. do not make it a thing',
-    a: [
-      [
-        'It is a thing',
-        'ok go',
-        (E) => {
-          E.pts('darren', 5);
-          E.fx({ sanity: 8 });
-        },
-      ],
-      [
-        'Thank you, really',
-        'go and win your paper house',
-        (E) => {
-          E.pts('darren', 6);
-          E.fx({ sanity: 9 });
         },
       ],
     ],

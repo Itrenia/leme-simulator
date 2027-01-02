@@ -35,6 +35,7 @@ export const PERK = {
   scout: { t: 'Falls of up to five metres do not hurt.', fall: 5 },
   vest: { t: 'Shifts pay 25% more.', wage: 1.25 },
   santa: { t: 'Every wave cheers you up.', wave: 2 },
+  own: { t: 'No special power, only style.' },
 };
 export default function (G) {
   const { env, F } = G,
