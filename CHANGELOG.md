@@ -28,6 +28,9 @@ Every change to the game adds a line under its date, in the same commit.
 - They shift in their seats, check their phones and chat, and the ones sitting next to you have full faces and hands.
 - New: the back pat. Walk up close behind somebody who is standing and look at their back: the button offers "Pat ... on the back". Leme does it with both hands, and it looks like tying a ribbon on their back. They have something to say about it.
 
+### A faster start
+- The title screen comes up about two seconds sooner on a computer and about one second sooner on a phone. The graphics card now gets its work while the campus is still being drawn, not after.
+
 ## 31 Dec 2026
 
 ### Ubi Driving Centre: get your licence
