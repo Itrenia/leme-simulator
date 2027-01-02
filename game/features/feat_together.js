@@ -1,7 +1,9 @@
 // Playing together: friends with the same code see each other on the campus, wave, say the ready phrases and visit each other's room.
 // Everybody keeps their own week: time, tasks, money and the people of the campus are not shared. The server is in server/, the messages in together/words.js.
 import { keys } from '../play/input.js';
+import { drill } from '../play/emotes.js';
 import { playerLook } from '../body/people.js';
+import { plank } from '../together/plank.js';
 import { SAY, POSES, LETTERS, isCode, cleanName, cleanProfile } from '../together/words.js';
 export const part = { kind: 'feature', order: 130 };
 /** The server. ?server=localhost:5195 takes the one on this computer, and nothing else. */
@@ -98,7 +100,17 @@ export default function (G) {
       };
       env.gather();
     }
-    const m = { id, o, who: cleanProfile(who), q: [], tag: el('b', { class: 'u-name', hidden: true }), off: null, lag: 250, worn: '' };
+    const m = {
+      id,
+      o,
+      who: cleanProfile(who),
+      q: [],
+      tag: el('b', { class: 'u-name', hidden: true }),
+      plank: {},
+      off: null,
+      lag: 250,
+      worn: '',
+    };
     o.talk = () => meet(m);
     document.querySelector('.hud:not(#eyes)').prepend(m.tag);
     hide(o.body);
@@ -155,8 +167,10 @@ export default function (G) {
     if (at && !(here() && at === (guest ?? me))) return hide(f);
     f.v = b || Q.length > 1 || a[4] === 0 ? a[4] : t - s0 > 900 ? 0 : a[4];
     Object.assign(f, { x, y, z, h, home: null });
-    m.o.pose = a[5];
+    const trains = a[5] === 'dance' && a[8] === '5x30';
+    m.o.pose = trains ? 'stand' : a[5];
     const p = f.p;
+    m.low = plank(p, m.plank, trains, dt, drill.part === 'loop' ? drill.phase : null);
     if (!p) return;
     p.sit = !!(a[6] & 1);
     p.duck = clamp((p.duck ?? 0) + (a[6] & 2 ? dt : -dt) * 6, 0, 1);
@@ -175,7 +189,8 @@ export default function (G) {
     if (walk) {
       const l = env.leme,
         g = l.g.position,
-        inside = here();
+        inside = here(),
+        trains = drill.on && drill.part !== 'up';
       if (guest && !inside) leave();
       const pose = l.limp ? 'fall' : POSES.includes(l.pose) ? l.pose : 'stand';
       p = [
@@ -184,7 +199,7 @@ export default function (G) {
         l.limp ? P.z : g.z,
         l.g.rotation.y - (l.spin ?? 0),
         ctx.game && !fast ? 0 : P.v,
-        env.busy && pose === 'stand' ? 'phone' : pose,
+        trains ? 'dance' : env.busy && pose === 'stand' ? 'phone' : pose,
         (l.sit ? 1 : 0) |
           (l.duck > 0.5 ? 2 : 0) |
           (l.flat ? 4 : 0) |
@@ -192,7 +207,7 @@ export default function (G) {
           (l.dash > 0.5 ? 16 : 0) |
           (l.box?.guard > 0.5 ? 32 : 0),
         inside ? (guest ?? me) : 0,
-        l.pose === 'dance' ? (l.dance ?? 0) : 0,
+        trains ? '5x30' : l.pose === 'dance' ? (l.dance ?? 0) : 0,
       ].map((v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v));
       was = p;
     } else if (was) p = [...was.slice(0, 4), 0, was[6] & 1 ? was[5] : 'phone', ...was.slice(6)]; // in a menu or a mini-game: busy with the phone
@@ -540,7 +555,7 @@ export default function (G) {
       }
       if (!f.p || (G.boxing?.foe() === m.id && !f.says)) {
         if (!m.tag.hidden) m.tag.hidden = true;
-      } else label(m.tag, f.x, f.y + (f.p.sit ? 1.5 : f.p.flat ? 0.7 : 1.98), f.z, 34);
+      } else label(m.tag, f.x, f.y + (f.p.sit ? 1.5 : f.p.flat || m.low ? 0.7 : 1.98), f.z, 34);
     }
     if (mySay) {
       if ((mySay.t -= dt) < 0) {
