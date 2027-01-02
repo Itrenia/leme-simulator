@@ -15,6 +15,7 @@ import { board } from './tasks.js';
 async function bigMap() {
   if (M.busy || M.mode !== 'walk') return;
   keys.clear();
+  M.feat?.on('map');
   const F = P.x > 900 ? ctx.farMap : null,
     X = F?.X ?? [-240, 345],
     Z = F?.Z ?? [-268, 122],

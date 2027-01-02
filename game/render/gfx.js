@@ -968,6 +968,7 @@ export function createGfx({ renderer, scene, camera, ctx }) {
     const g = o.geometry;
     g.boundingBox ?? g.computeBoundingBox();
     const free = function () {
+      if (this.version > 0) return; // something changes this shape while one plays (the koi): it needs its numbers
       this.array = new this.array.constructor(0);
     };
     for (const k in g.attributes) {
