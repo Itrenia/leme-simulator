@@ -13,13 +13,14 @@ async function decorate() {
   if (!q) return toast('Your room is still being built. Try again in a moment.');
   if (M.hands?.seat) M.hands.stand(true);
   M.hands?.letGo?.();
+  ctx.leaveGuest?.(); // in a friend's room: this is about the own one
   const m0 = M.mode,
     was = { x: P.x, y: P.y, z: P.z },
     now = cleanRoom(M.S.room),
     lamp = () => (M.lampT = 0);
   let S = null;
   const show = () => {
-      q.draw(now);
+      q.draw(now, ctx.cups());
       pic.contacts();
       ctx.light(P.x, P.y, P.z, 1 - ctx.night, true);
     },

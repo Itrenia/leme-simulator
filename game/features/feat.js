@@ -276,6 +276,9 @@ export async function attach(env) {
       G.weather?.set(id),
     weatherNow: () => G.weather?.now() ?? { i: 'sun', n: 'Auto' },
     weatherSheet: () => G.weather?.sheet(),
+    get together() {
+      return G.together;
+    },
     get live() {
       return !!G.weather?.live;
     },

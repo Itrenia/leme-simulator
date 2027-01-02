@@ -3107,3 +3107,176 @@ body #hand-tools [data-c]::before {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* playing together (feat_together.js) and the boxing ring (feat_boxing.js) */
+.u-name {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 1px var(--s2);
+  border-radius: var(--r1, 8px);
+  background: #0009;
+  color: #fff;
+  font-size: var(--t1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.u-name[data-say='1'] {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r2);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: var(--t2);
+  box-shadow: var(--lift);
+}
+.u-say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.u-say .u-btn {
+  min-height: 44px;
+  padding: var(--s1) var(--s3);
+  font-size: var(--t2);
+}
+.u-join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.u-join b {
+  font-size: var(--t5);
+  letter-spacing: 0.12em;
+  user-select: all;
+}
+.u-field {
+  display: grid;
+  gap: var(--s1);
+  margin-bottom: var(--s3);
+  font-weight: 600;
+}
+.u-in {
+  min-height: 48px;
+  width: 100%;
+  padding: 0 var(--s3);
+  border-radius: var(--r2);
+  background: #fff;
+  color: #1c1e20;
+  font-size: max(16px, var(--t3));
+  box-shadow: inset 0 0 0 2px #0003;
+}
+.u-in:focus-visible {
+  outline: 3px solid var(--orange);
+}
+#matesB {
+  position: relative;
+}
+#matesB > b {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 20px;
+}
+#bout {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--pt, 8px) + var(--s2));
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s3);
+  width: min(34rem, calc(100vw - 24px));
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r2);
+  background: var(--sheet);
+  box-shadow: var(--lift);
+  pointer-events: none;
+}
+#bout > span {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+#bout > div:last-child {
+  text-align: right;
+}
+#bout b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#bout small {
+  display: block;
+  min-height: 1.2em;
+}
+#bout i {
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0003;
+}
+#bout u {
+  display: block;
+  height: 100%;
+  background: #c22f34;
+  transform-origin: left;
+  transition: scale 0.15s;
+}
+#bout > div:last-child u {
+  background: #2c5fa8;
+  transform-origin: right;
+}
+#boxword {
+  position: fixed;
+  left: 50%;
+  top: 27%;
+  translate: -50% 0;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 6vw, 52px);
+  font-weight: 850;
+  text-align: center;
+  text-shadow: 0 2px 10px #000a;
+  pointer-events: none;
+}
+#boxword[data-kind='bad'] {
+  color: #ff9a8f;
+}
+#boxpad {
+  position: fixed;
+  right: var(--pr);
+  bottom: calc(var(--pb) + var(--s2));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+#boxpad .u-btn {
+  min-width: 92px;
+  min-height: 68px;
+  touch-action: none;
+  user-select: none;
+}
+#boxpad [data-k='jab'] {
+  background: var(--orange);
+}
+[data-boxing] :is(#thumbs, #top, #way) {
+  visibility: hidden;
+}
+:is(#bout, #boxpad, #boxword, .u-name, #matesB)[hidden] {
+  display: none;
+}
+:is([data-mode='menu'], [data-mode='game'], [data-mode='talk']) :is(#boxpad, #boxword) {
+  display: none;
+}

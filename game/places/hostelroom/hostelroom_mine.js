@@ -217,7 +217,7 @@ export default function (ctx, { h, xl, xr, F, C, roomLamp, parts, curtains, mode
     glow: (c, x, y, v, W, H, D) => gl.box(c, x, y, -v, W, H, D),
     solid: (...a) => solids.push(h.solid(...a)),
   });
-  function draw(room) {
+  function draw(room, cups = 0) {
     R = cleanRoom(room);
     for (const s of solids) ctx.moveSolid(s, []);
     solids = [];
@@ -261,6 +261,20 @@ export default function (ctx, { h, xl, xr, F, C, roomLamp, parts, curtains, mode
       solids.push(h.solid(L(0.38), 0.72, 0.4, 0.4, 0, 0.9));
       f.box(WOOD, L(0.12), 2.1, 1.75, 0.22, 0.025, 1.3);
       for (let i = 0; i < 3; i++) plant(f, L(0.13), 2.125, 1.3 + i * 0.44, 1.1 + (i % 2) * 0.3, ['#e9e4d8', '#6b7a80', '#b5623c'][i]);
+    }
+    // what one won at the boxing ring, on a shelf
+    if (cups > 0) {
+      f.box(WOOD, L(0.11), 1.62, 4.3, 0.2, 0.025, 0.95);
+      b.surface('metal');
+      for (let i = 0; i < Math.min(cups, 4); i++) {
+        const v = 4.0 + i * 0.2,
+          c = ['#e0b13c', '#e8c55e', '#d39a2c', '#f0d06a'][i];
+        f.cyl(BLACK, L(0.11), 1.645, v, 0.045, 0.035, 0.05, 14);
+        f.cyl(c, L(0.11), 1.68, v, 0.012, 0.06, 0.014, 10);
+        f.cyl(c, L(0.11), 1.74, v, 0.026, 0.1, 0.056, 16);
+        for (const s of [-1, 1]) f.bar(c, [L(0.11), 1.77, v + s * 0.04], [L(0.11), 1.82, v + s * 0.078], 0.007, 6);
+      }
+      b.surface('auto');
     }
     if (R.bulbs !== 'none') {
       const P = [[xl + 0.03, 4.75], [xl + 0.03, 0.55], [xr - 0.03, 0.55], [xr - 0.03, 3.9]]; // prettier-ignore
@@ -319,8 +333,19 @@ export default function (ctx, { h, xl, xr, F, C, roomLamp, parts, curtains, mode
       verb: 'sit',
       when: () => R.side === 'games',
     });
+  /** Is somebody in this room? */
+  const [ox, oz] = h.w(0, 0),
+    [ux, uz] = h.w(1, 0).map((q, i) => q - [ox, oz][i]),
+    [wx, wz] = h.w(0, 1).map((q, i) => q - [ox, oz][i]),
+    inside = (p) => {
+      const dx = p.x - ox,
+        dz = p.z - oz,
+        x = dx * ux + dz * uz,
+        v = dx * wx + dz * wz;
+      return Math.abs(p.y - h.y) < 1.2 && x > xl - 0.1 && x < xr + 0.1 && v > 0.2 && v < 5.35;
+    };
   const eye = h.w(6.35, 4.15),
     aim = h.w(6.28, 1.75);
-  ctx.myRoom = { draw, eye: [eye[0], h.y + 2.4, eye[1]], aim: [aim[0], h.y + 0.85, aim[1]], at: h.at(6.2, 3.6) };
-  draw(ctx.roomLook?.());
+  ctx.myRoom = { draw, inside, eye: [eye[0], h.y + 2.4, eye[1]], aim: [aim[0], h.y + 0.85, aim[1]], at: h.at(6.2, 3.6) };
+  draw(ctx.roomLook?.(), ctx.cups?.());
 }

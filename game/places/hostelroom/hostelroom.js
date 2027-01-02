@@ -746,7 +746,7 @@ export default function (ctx, { PLAN }) {
   const parts = { sash, fan, bulb, deskLamp, tube, lit: { value: '#fff4dd' } };
   const { curtains } = handsOn(ctx, { h, xr, F, C, wall, balls: BALLS, roomLamp, parts, xl });
   mine(ctx, { h, xl, xr, F, C, roomLamp, parts, curtains, model, plant });
-  h.spot('myroom', 5.9, 2.5, 'Change your room', (api) => api.room(), { r: 0.9 });
+  h.spot('myroom', 5.9, 2.5, 'Change your room', (api) => api.room(), { r: 0.9, when: () => !ctx.guest });
 
   // ---- level 7: things to do
   h.place('sleep', xr - 1.35, 3.15, PI / 2);
