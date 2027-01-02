@@ -6,6 +6,11 @@ Every change to the game adds a line under its date, in the same commit.
 
 ## 2 Jan 2027
 
+### New
+- Make Leme your own: hair, hair colour, skin, glasses and build, and a seventh outfit that you put together yourself. In the wardrobe, or "Change your Leme" in the menu. What you pick shows at once, and "Surprise me" picks for you.
+- Make the room your own: walls, bed cover, curtains, rug, picture, plants, ceiling light and string lights. Half of the room is free now: a sofa, a model table, games, a gym, a guest bed, or nothing. In the room, or "Change your room" in the menu.
+- Leme lives alone now. The roommate moved out, with his messages and his favours. The guitar stayed.
+
 ### For whoever builds it
 - The code is readable now: one formatting, folders, and the 4,000 lines of `main.js` are 23 files with one job each. New places, features and stickers are one file that adds itself to the list.
 - New tools: a change can be checked in seconds without a browser, and a clean-up can be proven to change nothing. Start with [AGENTS.md](AGENTS.md).

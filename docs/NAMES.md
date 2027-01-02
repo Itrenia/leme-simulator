@@ -2,7 +2,7 @@
 Written by `node tools/names.mjs`. Where each name is made, and how many files use it.
 
 ## ctx
-- `U`: engine/core.js:46, play/stage.js:33, used in 5
+- `U`: engine/core.js:46, play/stage.js:34, used in 5
 - `academicDoors`: places/campus/academic.js:2237
 - `away`: far/dhs/dhs.js:206, used in 1
 - `bikes`: places/bikes/bikes.js:1643, used in 3
@@ -17,7 +17,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `crouch`: body/next_move.js:12, used in 2
 - `crowd`: places/dress/dress_crowd.js:102
 - `cull`: engine/core.js:287, used in 1
-- `dens`: places/hostelroom/hostelroom.js:325, used in 2
+- `dens`: places/hostelroom/hostelroom.js:326, used in 2
 - `disc`: engine/core.js:99, used in 24
 - `does`: places/canteen/canteen_play.js:433, places/centre/centre_tea.js:1057, places/library/library_hands.js:1984, used in 4
 - `dress`: places/dress/dress.js:119, used in 3
@@ -55,16 +55,17 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `lifeCount`: places/campus/life.js:1045
 - `lift`: engine/core.js:131, used in 5
 - `lifts`: engine/core.js:50, used in 4
-- `light`: engine/core.js:273, render/gfx.js:1159, used in 2
+- `light`: engine/core.js:273, render/gfx.js:1165, used in 3
 - `look`: far/dhs/dhs_scoutroom.js:4053, places/fablab/fablab_work.js:528, used in 2
-- `low`: engine/core.js:45, used in 49
+- `low`: engine/core.js:45, used in 50
 - `makeCat`: places/landscape/landscape_pets.js:349, used in 1
 - `meals`: places/canteen/canteen_hand.js:24, used in 3
-- `moveSolid`: engine/core.js:59, used in 7
+- `moveSolid`: engine/core.js:59, used in 8
+- `myRoom`: places/hostelroom/hostelroom_mine.js:324, used in 1
 - `nav`: engine/core.js:57
-- `night`: play/light.js:61, play/stage.js:32, used in 6
+- `night`: play/light.js:61, play/stage.js:32, used in 7
 - `onNight`: far/dhs/dhs_blocks.js:819, far/dhs/dhs_court.js:479, far/dhs/dhs_scoutroom.js:1088, used in 19
-- `outfit`: features/feat_who.js:57, used in 8
+- `outfit`: features/feat_who.js:58, used in 8
 - `people`: engine/core.js:49, used in 27
 - `person`: engine/core.js:150, used in 21
 - `petCat`: places/landscape/landscape_pets.js:418, used in 1
@@ -82,9 +83,10 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `rbox`: engine/core.js:93, used in 34
 - `roof2`: far/dhs/dhs.js:323, features/feat_weather.js:897, used in 2
 - `room`: engine/core.js:135, used in 11
+- `roomLook`: play/stage.js:33, used in 1
 - `rooms`: engine/core.js:51, used in 3
 - `scene`: engine/core.js:44, used in 44
-- `seat`: engine/hands.js:2876, used in 20
+- `seat`: engine/hands.js:2876, used in 21
 - `slider`: engine/hands.js:1865, used in 12
 - `slot`: engine/hands.js:1644, used in 14
 - `solid`: engine/core.js:90, used in 9
@@ -112,71 +114,72 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `warp`: play/nearby.js:35, used in 8
 
 ## api
-- `P`: play/talk.js:152, used in 6
-- `S`: play/menu.js:46, play/start.js:70, play/talk.js:151, used in 28
-- `ask`: play/talk.js:155, used in 29
-- `ctx`: play/talk.js:153
-- `fade`: play/talk.js:161, used in 14
-- `flag`: play/talk.js:174, used in 37
-- `fx`: play/talk.js:159, used in 36
-- `hour`: play/talk.js:170, used in 11
-- `pass`: play/talk.js:160, used in 28
-- `play`: play/talk.js:182, used in 2
-- `save`: play/talk.js:162, used in 3
-- `say`: play/talk.js:164, used in 1
-- `sfx`: play/talk.js:158, used in 39
-- `snz`: places/hostelroom/hostelroom.js:859, used in 1
-- `talk`: play/talk.js:156, used in 10
-- `task`: play/talk.js:163
-- `toast`: play/talk.js:157, used in 40
-- `ui`: play/talk.js:154, used in 1
-- `wardrobe`: play/talk.js:173
+- `P`: play/talk.js:153, used in 6
+- `S`: play/menu.js:48, play/start.js:70, play/talk.js:152, used in 28
+- `ask`: play/talk.js:156, used in 29
+- `ctx`: play/talk.js:154
+- `fade`: play/talk.js:162, used in 14
+- `flag`: play/talk.js:176, used in 37
+- `fx`: play/talk.js:160, used in 36
+- `hour`: play/talk.js:171, used in 11
+- `pass`: play/talk.js:161, used in 28
+- `play`: play/talk.js:184, used in 2
+- `room`: play/talk.js:175, used in 1
+- `save`: play/talk.js:163, used in 3
+- `say`: play/talk.js:165, used in 1
+- `sfx`: play/talk.js:159, used in 39
+- `snz`: places/hostelroom/hostelroom.js:760, used in 1
+- `talk`: play/talk.js:157, used in 10
+- `task`: play/talk.js:164
+- `toast`: play/talk.js:158, used in 40
+- `ui`: play/talk.js:155, used in 1
+- `wardrobe`: play/talk.js:174
 - `weather`: see the home file
 
 ## G
-- `F`: features/feat.js:41, used in 13
-- `L`: features/feat.js:41, used in 1
-- `R`: features/feat.js:41, used in 10
+- `F`: features/feat.js:49, used in 13
+- `L`: features/feat.js:49, used in 1
+- `R`: features/feat.js:49, used in 10
 - `album`: features/feat_photo.js:60
 - `apps`: far/ubi/feat_ubi.js:1119, features/feat_train.js:973, used in 3
 - `arm`: features/feat_weather.js:430
 - `bless`: features/feat_train.js:25, used in 2
-- `count`: features/feat.js:56, used in 11
+- `count`: features/feat.js:64, used in 11
 - `crew`: features/feat_crew.js:495, used in 1
 - `dances`: features/feat_photo.js:35, used in 1
 - `drive`: features/feat_drive.js:641, used in 1
 - `endings`: features/feat_ending.js:50, used in 1
-- `env`: features/feat.js:41, used in 14
+- `env`: features/feat.js:49, used in 14
 - `friends`: features/feat_friends.js:37, used in 7
-- `friendsNPC`: features/feat_who.js:134, used in 1
-- `hooks`: features/feat.js:350, used in 3
-- `hour`: features/feat.js:41, used in 10
+- `friendsNPC`: features/feat_who.js:135, used in 1
+- `hooks`: features/feat.js:358, used in 3
+- `hour`: features/feat.js:49, used in 10
 - `inbox`: features/feat_phone.js:55, used in 6
 - `jobs`: features/feat_jobs.js:327, used in 1
 - `k`: body/workout_rig.js:57
-- `later`: features/feat.js:50, used in 5
+- `later`: features/feat.js:58, used in 5
 - `law`: features/feat_police.js:350
 - `nade`: features/feat_crew.js:249
-- `near`: features/feat.js:349, used in 2
-- `note`: features/feat.js:105, used in 4
-- `on`: features/feat.js:41
-- `owed`: features/feat.js:134, used in 2
-- `pay`: features/feat.js:126, used in 11
-- `phone`: features/feat_phone.js:495, used in 1
+- `near`: features/feat.js:357, used in 2
+- `note`: features/feat.js:113, used in 4
+- `on`: features/feat.js:49
+- `owed`: features/feat.js:142, used in 2
+- `pay`: features/feat.js:134, used in 11
+- `phone`: features/feat_phone.js:492, used in 1
 - `photo`: features/feat_photo.js:583, used in 1
-- `pop`: features/feat.js:64, used in 2
-- `say`: features/feat.js:78, used in 11
-- `stamp`: features/feat.js:41, used in 9
+- `pop`: features/feat.js:72, used in 2
+- `say`: features/feat.js:86, used in 11
+- `stamp`: features/feat.js:49, used in 9
 - `status`: features/feat_jobs.js:311, used in 1
-- `stickers`: features/feat.js:678, used in 1
-- `tags`: features/feat.js:41
-- `tell`: features/feat.js:83, used in 5
+- `stickers`: features/feat.js:681, used in 1
+- `tags`: features/feat.js:49
+- `tell`: features/feat.js:91, used in 5
 - `toQuest`: features/feat_friends.js:331
 - `town`: features/feat_train.js:969
 - `ubi`: far/ubi/feat_ubi.js:1096, far/ubi/feat_ubi_drive.js:51, used in 3
 - `weather`: features/feat_weather.js:789, used in 4
-- `who`: features/feat_who.js:621, used in 1
-- `yepiOut`: features/feat_who.js:627, used in 1
+- `who`: features/feat_who.js:622, used in 1
+- `yepiOut`: features/feat_who.js:628, used in 1
 
 ## env
 - `BOARDS`: places/classrooms/classrooms.js:341
@@ -187,7 +190,7 @@ Written by `node tools/names.mjs`. Where each name is made, and how many files u
 - `P`: see the home file, used in 11
 - `PI`: places/classrooms/classrooms.js:341
 - `PLAN`: places/classrooms/classrooms.js:341, used in 1
-- `S`: features/feat.js:567, used in 14
+- `S`: features/feat.js:570, used in 14
 - `SEAT`: places/studio/studio.js:1334
 - `T`: places/classrooms/classrooms.js:341, places/studio/studio.js:1334, used in 4
 - `TASK`: see the home file, used in 1

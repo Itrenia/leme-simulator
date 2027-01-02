@@ -1,8 +1,8 @@
-// Your half of the twin room, for the hands: curtains, a sash window, sliding wardrobe doors, three drawers with things in them, a lamp, a fan on a cord,
+// Your room, for the hands: curtains, a sash window, sliding wardrobe doors, three drawers with things in them, a lamp, a fan on a cord,
 // a bed one lies on, pillows, paper balls and a bin, a guitar with six real strings, a door leaf, a light switch. Drawn in the frame of the block (see hostelroom.js).
 import * as T from '../../engine/three.module.min.js';
 import { Build, painted, slab } from '../../engine/kit.js';
-import { closeup, gain, once, around, say, sheet, inspect, reading, type, clamp, pick } from '../centre/centre_close.js';
+import { closeup, gain, once, say, sheet, inspect, reading, type, clamp, pick } from '../centre/centre_close.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   PI = Math.PI,
   game = () => globalThis.__leme;
@@ -83,7 +83,6 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
     },
     api = () => game()?.api,
     here = (P) => Math.abs(P.y - h.y) < 1.6;
-  const dar = () => around(...at(xl + 1, F, 1.2), 5, (f) => f.o.name === 'Darren')[0];
 
   // ================================================================ window: the third pane runs over the second
   {
@@ -123,40 +122,49 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
   }
   let sway = 0;
   // ---- curtains: the leading edge is what one holds, the cloth behind it opens like an accordion
-  const drawn = [0, 0];
+  const drawn = [0, 0],
+    curtains = [];
   for (const s of [0, 1]) {
     const x0 = s ? 8.42 : 4.08,
       d = s ? -1 : 1,
       a0 = s ? 0.47 : 0.47,
       n = low ? 40 : 110,
       cols = ['#5b7f86', '#628892'],
+      dye = (was, edge) => {
+        const m = painted({ roughness: 0.8, color: was }, 0.1);
+        curtains.push({ m: { material: m }, was, edge });
+        return m;
+      },
       body = mk(
         (b) =>
           b
             .surface('fabric')
             .sheet(
-              cols[s],
+              '#ffffff',
               new T.Matrix4(),
               n,
               low ? 4 : 12,
               (u, v, o) => o.set(u, -v * 2.02, Math.sin(u * PI * 18) * 0.034 * (0.55 + 0.45 * v) + Math.sin(u * 23 + v * 3) * 0.006 * v),
               { both: true },
             ),
-        soft,
+        dye(cols[s]),
       ),
-      lead = mk((b) => {
-        b.surface('fabric')
-          .sheet(
-            '#527680',
-            new T.Matrix4(),
-            low ? 6 : 14,
-            low ? 3 : 10,
-            (u, v, o) => o.set((u - 0.5) * 0.11, -v * 2.03, Math.sin(u * PI) * 0.03),
-            { both: true },
-          )
-          .surface('metal');
-        b.add(new T.TorusGeometry(0.02, 0.004, 6, 16), STEEL, 0, 0.012, 0, PI / 2);
-      }, soft);
+      lead = mk(
+        (b) => {
+          b.surface('fabric')
+            .sheet(
+              '#ffffff',
+              new T.Matrix4(),
+              low ? 6 : 14,
+              low ? 3 : 10,
+              (u, v, o) => o.set((u - 0.5) * 0.11, -v * 2.03, Math.sin(u * PI) * 0.03),
+              { both: true },
+            )
+            .surface('metal');
+          b.add(new T.TorusGeometry(0.02, 0.004, 6, 16), STEEL, 0, 0.012, 0, PI / 2);
+        },
+        dye('#527680', true),
+      );
     put(body, x0, 2.5, 0.43);
     put(lead, x0 + d * a0, 2.5, 0.43);
     const set = (v) => {
@@ -576,7 +584,7 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
     const P0 = roomLamp.power,
       set = (on) => {
         roomLamp.power = on ? P0 : 0;
-        parts.tube.material.color.set(on ? '#fff4dd' : '#8f8c84');
+        parts.tube.material.color.set(on ? parts.lit.value : '#8f8c84');
       };
     ctx.button({
       mesh: r,
@@ -588,13 +596,7 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
       name: 'room light',
       verb: 'switch',
       on: {
-        change: (v, q, a) => {
-          set(v);
-          if (!v && a) {
-            const f = dar();
-            if (f && a.hour < 23) say(f, pick(['Eh. I am still here.', 'Dark mode. Nice.', 'Hello? I exist.']), 'talk', 2.2);
-          }
-        },
+        change: (v) => set(v),
       },
     });
   }
@@ -675,7 +677,7 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
       );
     }
     const bx = 5.12,
-      bv = 2.2,
+      bv = 1.35,
       q = mk((b) =>
         b.surface('metal').lathe(
           '#6b7276',
@@ -726,7 +728,7 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
             if (n >= 3) {
               a.sfx('perfect');
               a.toast(`${n} in a row. ${d.toFixed(1)} m.`, 1.8);
-              if (gain(a, 'hrbin', { sanity: 5 })) say(dar(), 'Why are you good at this and not at sleeping?', 'laugh', 2.4);
+              gain(a, 'hrbin', { sanity: 5 });
             } else a.toast(`From ${d.toFixed(1)} m.`, 1.4);
           },
         },
@@ -826,11 +828,6 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
         [-1, 1],
       ].map(([i, j]) => h.w(bx + i * (0.475 - d), 2.95 + j * (1 - d)));
     ctx.floor(poly(0), h.y + 0.5, { ceil: h.y + C - 0.02 });
-    ctx.floor(
-      poly(0).map((p, i) => h.w(xl + 0.475 + [-1, 1, 1, -1][i] * 0.475, 2.95 + [-1, -1, 1, 1][i])),
-      h.y + 0.5,
-      { ceil: h.y + C - 0.02 },
-    );
     let air = 0,
       hops = 0;
     ctx.update((dt, t, P) => {
@@ -850,10 +847,7 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
         if (hops === 5) {
           const a = api();
           if (a && gain(a, 'bedjump', { sanity: 4 })) {
-            const f = dar();
-            f
-              ? say(f, 'You are twenty-three years old.', 'talk', 2.6)
-              : a.toast('Somebody below knocks on their ceiling with a broom.', 2.8);
+            a.toast('Somebody below knocks on their ceiling with a broom.', 2.8);
           }
         }
       }
@@ -949,16 +943,14 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
           a.sfx('tick');
           a.toast(`${deg} degrees.`, 1.2);
           if (deg === 16) {
-            const f = dar();
-            if (f) say(f, 'Sixteen? Are you storing fish?', 'talk', 2.4);
-            else if (once(a, 'fish')) a.toast('Sixteen degrees. Suitable for fish.', 2.2);
+            if (once(a, 'fish')) a.toast('Sixteen degrees. Suitable for fish.', 2.2);
           }
         },
       },
     });
   }
 
-  // ================================================================ guitar: six strings, five chords, one roommate
+  // ================================================================ guitar: six strings, five chords
   const gb = () => {
       const b = new Build(),
         half = new T.CatmullRomCurve3(
@@ -1035,18 +1027,9 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
         accepts: 'guitar',
         rot: [-0.16, h.r + PI, 0],
         name: 'guitar stand',
-        on: {
-          put: (t, a) => {
-            const f = dar();
-            if (played > 6 && f) say(f, 'Same angle. Good. I would have known.', 'talk', 2.2);
-            void a;
-          },
-        },
       });
-    let played = 0;
     const jam = async (a) => {
       const n = await play(a);
-      played += n;
       const late = a.hour >= 23 || a.hour < 6;
       if (n > 14) {
         if (gain(a, 'guitar', { sanity: 6, energy: -1 }))
@@ -1055,20 +1038,6 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
               ? 'You play very softly. Somebody next door hums along.'
               : pick(['G, C, D. Your entire repertoire. It is enough.', 'Slightly out of tune. It was like that. Definitely.']),
             3,
-          );
-        const f = dar();
-        if (f)
-          setTimeout(
-            () =>
-              say(
-                f,
-                late
-                  ? 'Nice. Now headphones, please.'
-                  : pick(['Okay, that one was nice.', 'You learned the fifth chord!', 'Do not lend it to anybody. Except you.']),
-                'clap',
-                2.4,
-              ),
-            500,
           );
       }
     };
@@ -1169,7 +1138,7 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
       };
       try {
         await closeup(ctx, a, {
-          title: "Darren's guitar",
+          title: 'Your guitar',
           how: ctx.ui?.touch
             ? 'Pick a chord. Slide your finger across the strings.'
             : 'Drag across the strings, or keys 1 to 5 for the chord and space to strum.',
@@ -1253,4 +1222,5 @@ export default function (ctx, { h, xl, xr, F, C, wall, parts, roomLamp, balls: B
       return n;
     }
   }
+  return { curtains };
 }

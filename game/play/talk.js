@@ -13,6 +13,7 @@ import { clock, toast, fx, pass, fade } from './hud.js';
 import { finish } from './find.js';
 import { react } from './falls.js';
 import { drill } from './emotes.js';
+import { decorate } from './room.js';
 
 function wave() {
   if (M.mode !== 'walk' || M.busy) return;
@@ -171,6 +172,7 @@ const api = {
     return M.S.min / 60;
   },
   wardrobe: () => wardrobe(),
+  room: () => decorate(),
   flag: (k, v) => {
     M.S.flags ??= {};
     if (v !== undefined) {

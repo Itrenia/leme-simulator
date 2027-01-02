@@ -38,6 +38,14 @@ export async function attach(env) {
     L = () => R.level(env.S),
     stamp = () => env.S.week * 10 + env.S.day,
     hour = () => env.S.min / 60;
+  {
+    // the roommate moved out (2 Jan 2027): what an older save still knows about him
+    const f = F();
+    delete f.fr.darren;
+    delete f.egg;
+    for (const k of ['th', 'unread']) delete f.msg[k]?.room;
+    if (f.quest?.id === 'darren') f.quest = null;
+  }
   const G = { env, F, L, R, stamp, hour, on: {}, tags: {} },
     parts = [];
   let src = null,
@@ -473,11 +481,6 @@ export async function attach(env) {
     newDay(f);
     env.list();
     env.save();
-    if (f.egg) {
-      f.egg = 0;
-      G.pay({ energy: 8, sanity: 2 });
-      G.say('There is an egg on your desk. Darren.', 4);
-    }
     G.say(
       `${WEEK[S.day][0]}: ${WEEK[S.day][1]}. $${pay} allowance.${Z.late ? ` You slept through the alarm: ${env.clock(S.min)}.` : ''}`,
       5,

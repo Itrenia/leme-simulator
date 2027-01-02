@@ -30,6 +30,7 @@ const pic = createGfx({ renderer, scene, camera, ctx });
 pic.sun = sun;
 pic.hemi = hemi;
 ctx.night = 0;
+ctx.roomLook = () => M.S.room;
 ctx.U = U;
 M.hands = null;
 try {

@@ -230,7 +230,7 @@ $('#start').onclick = async () => {
 };
 $('#anew').onclick = async () => {
   if (!(await sure())) return;
-  M.S = { ...fresh(), outfit: M.S.outfit, level: M.S.level };
+  M.S = { ...fresh(), outfit: M.S.outfit, look: M.S.look, room: M.S.room, level: M.S.level };
   $('#title').hidden = true;
   await M.feat?.choose();
   M.track = null;

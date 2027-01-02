@@ -113,7 +113,7 @@ export default function (G) {
         if (s) s.love = G.R.cl(s.love + n, 0, 100);
       },
       pts: (id, n) => {
-        if (F().fr[id]?.met || id === 'darren') {
+        if (F().fr[id]?.met) {
           G.friends.rec(id).met ||= stamp();
           G.friends.pts(id, n);
         }
@@ -266,10 +266,7 @@ export default function (G) {
         chats() {
           const M = F().msg,
             last = (t) => M.th[t]?.at(-1),
-            all = [
-              ...Object.keys(THREADS),
-              ...FOLK.map((d) => d.id).filter((id) => id !== 'darren' && F().fr[id]?.met && G.friends.lv(id) >= 2),
-            ]
+            all = [...Object.keys(THREADS), ...FOLK.map((d) => d.id).filter((id) => F().fr[id]?.met && G.friends.lv(id) >= 2)]
               .filter((t) => last(t) || !THREADS[t])
               .sort((a, b) =>
                 ((q) => q(b) - q(a))((t) => {
@@ -319,7 +316,7 @@ export default function (G) {
               ),
             );
           }
-          const f = !THREADS[t] || t === 'stef' || t === 'room';
+          const f = !THREADS[t] || t === 'stef';
           return {
             title: name(t),
             sub: THREADS[t] ? (t === 'group' ? '7 people, 1 ruler' : t === 'crew' ? '6 people, 0 plans' : null) : G.friends.by[t].job,
@@ -482,7 +479,7 @@ export default function (G) {
               b = o?.body;
             return b && b.y > -9 ? { x: b.x, y: b.y, z: b.z } : null;
           })()
-        : G.friends.find(t === 'room' ? 'darren' : t);
+        : G.friends.find(t);
     setTimeout(() => {
       if (q) {
         const w = env.where(q)?.t ?? 'outside';

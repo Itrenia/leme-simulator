@@ -242,7 +242,7 @@ function frame1(now) {
     renderer.toneMappingExposure = e;
     return;
   }
-  if (!M.titleOn && (M.mode === 'game' || M.mode === 'menu') && !M.dirty && !M.feat?.live) return;
+  if (!M.titleOn && (M.mode === 'game' || M.mode === 'menu') && !M.dirty && !M.decor && !M.feat?.live) return;
   M.dirty = M.mode === 'walk'; // behind a mini-game or a sheet the picture stands still: that saves battery
   if (M.mode === 'walk') {
     {

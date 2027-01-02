@@ -131,7 +131,7 @@ export const FOLK = [
         text: 'I have to throw away eight of the nine by tonight. How do people do this?',
         a: [
           ['Photograph them first', 10, 'A funeral with pictures. Yes. That is respectful.'],
-          ['Keep them all', 6, 'My locker is full. My room is full. My roommate sleeps next to number three.'],
+          ['Keep them all', 6, 'My locker is full. My room is full. I sleep next to number three.'],
           ['Bin them, do not look', 4, 'You are a cold person. I might need that.'],
         ],
       },
@@ -564,41 +564,5 @@ export const FOLK = [
       },
     ],
     crit: ['mood', 'Wen Jie put a real, living tree on your site model.'],
-  },
-  {
-    id: 'darren',
-    me: 'I talk in my sleep. Mostly about thermodynamics. You can just say "correct" and I stop.',
-    name: 'Darren',
-    y: 18.6,
-    job: 'Your roommate, block 59',
-    like: 'noodle',
-    fact: 'Darren talks in his sleep. Mostly about thermodynamics.',
-    hi: 'You live here? I thought the other bed was storage.',
-    say: ['Your bed misses you.', 'I made the room 24 degrees. Do not touch it.', 'Close the door, the cat will come in again.'],
-    steps: [
-      {
-        text: 'Serious question. When you come back at three, do you walk like that on purpose?',
-        a: [
-          ['I will take off my shoes', 10, 'That is all I ever wanted. I have a quiz at nine and a heart.'],
-          ['Like what?', 5, 'Like a wardrobe that learned to dance.'],
-          ['I bring you breakfast', 9, 'Egg prata. Then you may stomp.'],
-        ],
-      },
-      {
-        text: 'My laundry is in the dryer at block 57, and somebody will take it out and put it on the floor. I am in a call for the next two hours. Bro.',
-        to: 'laundry',
-        what: "Rescue Darren's laundry",
-        by: 23,
-        thanks: 'You folded it? You FOLDED it? Okay. I take back the wardrobe thing.',
-      },
-      {
-        text: 'I told my group about your model. They want to see it. I said you are the reason our room has no floor any more.',
-        a: [
-          ['Come on Friday', 10, 'All of us will come. We understand nothing, but we clap very loud.', { sanity: 9 }],
-          ['I will clean up. After Friday', 9, 'You said that in week two. I do not mind. It is quite a nice landscape.', { sanity: 8 }],
-        ],
-      },
-    ],
-    crit: ['mood', 'Darren came with four engineers. They clap at the wrong places. It helps.'],
   },
 ];

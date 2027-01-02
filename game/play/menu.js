@@ -8,6 +8,7 @@ import { wardrobe, P, showModel, home } from './leme.js';
 import { keys, letGo } from './input.js';
 import { toast, list } from './hud.js';
 import { drill } from './emotes.js';
+import { decorate } from './room.js';
 import { api } from './talk.js';
 import { board, pickOne } from './tasks.js';
 
@@ -20,7 +21,8 @@ async function menu() {
     [
       ['Campus map', 'map', { lead: 'map' }],
       ['I am stuck', 'free', { lead: 'here', sub: 'Takes you to the nearest lift' }],
-      ['Change outfit', 'wear', { lead: 'shirt' }],
+      ['Change your Leme', 'wear', { lead: 'shirt', sub: 'Outfit, face, hair, your own clothes' }],
+      ['Change your room', 'room', { lead: 'bed', sub: 'Furniture, colours, lights' }],
       ...(ctx.visit
         ? [
             [
@@ -54,6 +56,7 @@ async function menu() {
   }
   if (r === 'free') return hub.getOut();
   if (r === 'wear') return wardrobe();
+  if (r === 'room') return decorate();
   if (r === 'sky') return M.feat.weatherSheet();
   if (r === 'level') {
     await M.feat.choose();
@@ -72,7 +75,7 @@ async function menu() {
     return;
   }
   if (r === 'new' && (await sure())) {
-    M.S = { ...fresh(), outfit: M.S.outfit, level: M.S.level };
+    M.S = { ...fresh(), outfit: M.S.outfit, look: M.S.look, room: M.S.room, level: M.S.level };
     await M.feat?.choose();
     M.track = M.pin = null;
     home();

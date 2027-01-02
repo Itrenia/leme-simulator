@@ -93,7 +93,7 @@ const vend = (bg, name, cs) => [
 ];
 const ITEMS = {
   white: [16, 16, (g) => fill(g, '#fff', 0, 0, 16, 16)],
-  tagYou: tag('07-14', 'Leme (ASD)', 'Darren (CS)', '#c9582a'),
+  tagYou: tag('07-14', 'Leme (ASD)', 'single room', '#c9582a'),
   tagA: tag('07-13', 'Hui Min', 'Sofia, bakes', '#3b7a78'),
   tagB: tag('07-15', 'Kumar, Zhi Hao', 'pls knock', '#5b6470'),
   tagC: tag('07-17', 'Farah + Yen', '(asleep)', '#7a9a2f'),

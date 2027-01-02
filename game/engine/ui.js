@@ -320,6 +320,24 @@ export function segments(label, items, value, on, o = {}) {
     o.note ? el('small', {}, o.note) : null,
   );
 }
+/** One colour of a few: swatches('Hair', [['Black', '#18161a']], '#18161a', on). A null colour is a plain "none". */
+export function swatches(label, items, value, on) {
+  const bs = items.map(([t, v]) =>
+    el('button', {
+      type: 'button',
+      title: t,
+      'aria-label': t,
+      'aria-pressed': v === value,
+      style: v ? `--c:${v}` : null,
+      data: { none: v ? 0 : 1 },
+      onclick: () => {
+        bs.forEach((b, i) => b.setAttribute('aria-pressed', items[i][1] === v));
+        on?.(v);
+      },
+    }),
+  );
+  return el('div', { class: 'u-sw', role: 'group', 'aria-label': label }, el('span', {}, label), el('div', {}, bs));
+}
 /** tabs([['Today', node], ['All places', node]]) */
 export function tabs(pages) {
   const box = el('div', { class: 'u-page' }),
