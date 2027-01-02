@@ -1,6 +1,6 @@
 // What every module gets: ctx. Solids, floors, stairs, lifts, lamps, people and things to do. Owned by the lead: do not edit.
 import * as T from './three.module.min.js';
-import { U, clamp } from './kit.js';
+import { U, clamp, POTATO } from './kit.js';
 import { inside } from './plan.js';
 const CELL = 10, key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
 export function createCtx(scene, low) {
@@ -43,7 +43,7 @@ export function createCtx(scene, low) {
   ctx.pushOut = (o, y, r) => { for (const s of near(o.x, o.z)) { if (s.y1 < y + 0.3 || s.y0 > y + 1.5 || o.x < s.b[0] - r || o.x > s.b[1] + r || o.z < s.b[2] - r || o.z > s.b[3] + r || (ctx.crouch?.on && o === ctx.crouch.P && ctx.crouch.under(s, y))) continue; const P = s.poly; let bd = 1e9, bx = 0, bz = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[j], [cx, cz] = P[i], dx = cx - ax, dz = cz - az, t = clamp(((o.x - ax) * dx + (o.z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(o.x - qx, o.z - qz); if (d < bd) { bd = d; bx = qx; bz = qz; } } const inn = inside(P, o.x, o.z); if (!inn && bd >= r) continue; const l = bd || 1e-4; if (inn) { o.x = bx + ((bx - o.x) / l) * r; o.z = bz + ((bz - o.z) / l) * r; } else { o.x = bx + ((o.x - bx) / l) * r; o.z = bz + ((o.z - bz) / l) * r; } } };
   ctx.blocked = (x, y, z) => { for (const s of near(x, z)) if (s.cam && y > s.y0 - 0.1 && y < s.y1 + 0.1 && x > s.b[0] - 0.15 && x < s.b[1] + 0.15 && z > s.b[2] - 0.15 && z < s.b[3] + 0.15) { if (inside(s.poly, x, z)) return true; const P = s.poly; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[j], [cx, cz] = P[i], dx = cx - ax, dz = cz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 0.15) return true; } } return false; };
   // ---- real lights for the lamps close by
-  const bulbs = Array.from({ length: low ? 4 : 7 }, () => { const l = new T.PointLight('#fff', 0, 16, 1.5); scene.add(l); return l; });
+  const bulbs = Array.from({ length: POTATO ? 2 : low ? 4 : 7 }, () => { const l = new T.PointLight('#fff', 0, 16, 1.5); scene.add(l); return l; });
   ctx.light = (x, y, z, day) => { const L = lamps.map((l) => [Math.hypot(l.x - x, (l.y - y - 2) * 2.5, l.z - z), l]).sort((a, b) => a[0] - b[0]); bulbs.forEach((b, i) => { const l = L[i]?.[1]; if (!l) { b.intensity = 0; return; } b.position.set(l.x, l.y, l.z); b.color.set(l.color); b.distance = l.range; b.intensity = l.power * (l.day * day + (1 - day)) * clamp((60 - L[i][0]) / 15, 0, 1); }); };
   ctx.cull = (x, y, z) => { for (const r of rooms) r.group.visible = Math.hypot(r.x - x, r.z - z) < r.near && Math.abs(r.y - y) < r.dy; };
   return ctx;
